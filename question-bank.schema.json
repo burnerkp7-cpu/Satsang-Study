@@ -29,6 +29,7 @@
     },
     "correctOptionIndex": { "type": "integer", "minimum": 0, "maximum": 3 },
     "chapterSummary": { "type": "string", "minLength": 1 },
+    "answerExplanation": { "type": "string", "minLength": 1 },
     "bookExcerpt": { "type": "string", "minLength": 1 }
   },
   "allOf": [
