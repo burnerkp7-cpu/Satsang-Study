@@ -39,7 +39,7 @@
 .source-papers .paper-links{grid-template-columns:1fr;padding:10px 0 0}
 .source-papers .paper-link{font-size:9px}
 .setup-divider{display:flex;align-items:center;gap:15px;margin:27px 0 22px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:1.35px}
-.setup-divider:before,.setup-divider:after{content:;height:1px;flex:1;background:var(--line)}
+.setup-divider:before,.setup-divider:after{content:"";height:1px;flex:1;background:var(--line)}
 .setup-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 13px}
 .setup-section-heading h2{font:25px var(--serif);margin:5px 0 0}
 .setup-section-heading>span{padding:6px 10px;border-radius:20px;background:#f2ede5;color:var(--muted);font-size:9px}
