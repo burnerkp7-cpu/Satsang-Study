@@ -107,3 +107,4 @@ body.dark .progress-panel .stat span{color:#d1d8d0}
 body.dark .progress-panel .book-progress-item>div:first-child{color:#f1f3ef}
 body.dark .progress-panel .book-progress-item small{color:#c7d0c6}
 body.dark .progress-panel .progress-track{background:rgba(255,255,255,.17)}
+.card-art{font-size:52px;right:14px;bottom:-10px}
