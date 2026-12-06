@@ -93,3 +93,17 @@ body.dark .answer-contrast{background:#342a28;color:#f0d7cf}
 body.dark .review-drawer .drawer-answer{background:#203529;border-color:#42684c}
 body.dark .review-drawer .drawer-answer-wrong{background:#3b2526;border-color:#75413e}
 @media(max-width:590px){.question-count-control{padding:14px}.question-count-scale{font-size:7px}.answer-explanation{font-size:9px;padding:12px}}
+.progress-panel{background:#ffcc99;color:#4b3329}
+.progress-panel .light-eyebrow{color:#735042}
+.progress-panel .progress-spark{color:#a66348}
+.progress-panel .stat span{color:#684f46}
+.progress-panel .book-progress-item>div:first-child{color:#684f46}
+.progress-panel .book-progress-item small{color:#735042}
+.progress-panel .progress-track{background:rgba(75,51,41,.16)}
+body.dark .progress-panel{background:#42594e;color:white}
+body.dark .progress-panel .light-eyebrow{color:#c0cbbf}
+body.dark .progress-panel .progress-spark{color:#bbc7b4}
+body.dark .progress-panel .stat span{color:#d1d8d0}
+body.dark .progress-panel .book-progress-item>div:first-child{color:#f1f3ef}
+body.dark .progress-panel .book-progress-item small{color:#c7d0c6}
+body.dark .progress-panel .progress-track{background:rgba(255,255,255,.17)}
