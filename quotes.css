@@ -1,0 +1,20 @@
+.quote-strip {
+  display: block;
+  text-align: center;
+}
+
+.quote-strip .quote-text {
+  flex: none;
+}
+
+.quote-strip .quote-copy {
+  quotes: "“" "”";
+}
+
+.quote-strip .quote-attribution {
+  display: block;
+  margin-top: 0.4rem;
+  color: #9c8d78;
+  font: 10px var(--sans);
+  letter-spacing: 0.4px;
+}
