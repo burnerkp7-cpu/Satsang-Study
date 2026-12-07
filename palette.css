@@ -1,0 +1,66 @@
+:root, body.dark {
+  --coffee-bean:#0d060fff;
+  --jet-black:#1e2824ff;
+  --brown-bark:#5d3c18ff;
+  --dim-grey:#766b65ff;
+  --rich-mahogany:#230000ff;
+}
+:root {
+  --paper:#f2ede8; --white:#fffaf5; --ink:var(--coffee-bean);
+  --muted:#645a54; --line:#d7cec7; --amber:var(--brown-bark);
+  --amber-deep:var(--brown-bark); --amber-pale:#efe3d4; --green:var(--jet-black);
+}
+body.dark {
+  --paper:var(--coffee-bean); --white:var(--jet-black); --ink:#fff7ef;
+  --muted:#c7bbb3; --line:#574d47; --amber:#dcb78d; --amber-deep:#efc89e;
+  --amber-pale:#35291e; --green:#b7c6be;
+}
+.topbar,.welcome-top {border-bottom:2px solid var(--dim-grey)}
+.brand-mark,.action-card .action-icon,.level-icon,.book-cover,.source-card-icon {
+  background:var(--brown-bark);color:#fff3e2;
+}
+.action-card .card-art {color:var(--dim-grey);opacity:.13}
+.progress-panel,body.dark .progress-panel,.pocket-game header {
+  background:linear-gradient(112deg,var(--jet-black),var(--coffee-bean));color:#fff7ef;
+}
+.progress-track i,body.dark .progress-panel .progress-track i {background:#d5ad80}
+.quote-strip,body.dark .quote-strip {background:var(--rich-mahogany);color:#fff1e6}
+.quote-strip .quote-attribution {color:#d5bca8}
+.button-primary,body.dark .button-primary,.button-primary:hover {
+  background:var(--brown-bark);color:#fff9f1;
+}
+.ravan-game-page {--arcade-navy:var(--jet-black);--arcade-gold:#e5c6a2;--arcade-mint:#dccbc1}
+.game-question,.game-controls,.game-hud {background:var(--jet-black)}
+.game-head-answer,body.dark .game-head-answer,.game-stage-hint {background:var(--coffee-bean);color:#fff7ef}
+.game-head:hover .game-head-answer,.game-head:focus-visible .game-head-answer {background:var(--brown-bark);color:white}
+.game-scene,body.dark .game-scene {background:linear-gradient(#ac9e96,#ebd7c2);border-color:var(--jet-black)}
+.game-mountain.mountain-back,body.dark .mountain-back {background:#95867d}
+.game-mountain.mountain-front,body.dark .mountain-front {background:var(--dim-grey)}
+.game-hill {background:linear-gradient(150deg,#866746,var(--brown-bark))}
+.game-hill::after {background:var(--jet-black);border-color:#957b61}
+.game-difficulty-card.selected,body.dark .game-difficulty-card.selected {
+  border-color:var(--dim-grey);box-shadow:inset 0 0 0 2px var(--dim-grey);
+}
+.pocket-game {max-width:680px;margin:auto}
+.pocket-game header {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-radius:12px}
+.pocket-game h1 {font:clamp(21px,4vw,32px)/1.25 var(--serif);margin:20px 0 12px}
+.pocket-game ol {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px;padding-left:26px}
+.pocket-game li::marker {font-weight:bold;color:var(--amber-deep)}
+.pocket-board {display:block;width:min(100%,480px);margin:16px auto;background:var(--jet-black);color:#dacac0;border:4px solid var(--dim-grey);border-radius:16px;touch-action:none}
+.pocket-board rect {fill:var(--rich-mahogany)}
+.pocket-board text {fill:#fff8ed;font:bold 16px var(--sans);text-anchor:middle}
+.pocket-board .peg {fill:#c5b6a8}
+.pocket-board .tower-brick {fill:#bd9572;stroke:#5d3c18;stroke-width:2}
+.lane-controls {display:flex;justify-content:center;gap:8px}
+.lane-controls button {min-width:44px}
+.pocket-board .marble {fill:#f1d0a7;stroke:var(--brown-bark);stroke-width:2}
+.pocket-game label {display:inline-flex;gap:10px;align-items:center;margin:0 15px 12px 0}
+.pocket-game input {accent-color:var(--brown-bark)}
+.pocket-game button:not(.back-link) {min-height:44px;font-size:14px}
+@media(min-width:901px){.action-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.topnav .games-tab {display:inline-flex;align-items:center}
+@media(max-width:590px){
+  .topbar {height:auto;min-height:72px;flex-wrap:wrap;gap:8px;padding-block:10px}
+  .topbar .topnav {order:3;width:100%;display:flex;justify-content:space-between}
+  .games-grid {grid-template-columns:1fr}
+}

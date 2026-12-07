@@ -29,7 +29,7 @@ function ravanGameHeadSvg() {
 function ravanGameSetup() {
   const difficulty = state.gameDifficulty || 'medium';
   return `<section class="ravan-game-page game-setup-page">
-    <button class="back-link" data-game-action="home">← &nbsp;Dashboard</button>
+    <button class="back-link" data-game-action="home">← &nbsp;Games</button>
     <div class="game-intro">
       <div class="eyebrow"><span class="eyebrow-dot"></span> RAM BHAGWAN'S CHALLENGE</div>
       <h1>Take aim at <em>Ravan.</em></h1>
@@ -65,6 +65,10 @@ function ravanGameStart(difficulty = state.gameDifficulty || 'medium') {
   state.game = {
     difficulty,
     questions: pool,
+    layouts: pool.map(question => shuffle(question.options.map((_, i) => i)).map(lane => ({
+      x: (lane + 0.2 + Math.random() * 0.6) / question.options.length * 32 - 16,
+      y: Math.random() * 8 - 4
+    }))),
     index: 0,
     hearts: 3,
     health,
@@ -83,6 +87,8 @@ function ravanGameStart(difficulty = state.gameDifficulty || 'medium') {
   state.page = 'game';
   render();
 }
+
+
 
 function ravanGamePlay() {
   const game = state.game;
@@ -109,61 +115,55 @@ function ravanGamePlay() {
         <button class="game-bow" type="button" aria-label="Hold and pull the bow left; move the cursor opposite your desired aim, then release">
           <svg viewBox="0 0 180 230" role="img" aria-label="Ram Bhagwan standing with a bow">
             <defs>
-              <linearGradient id="ram-skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6090ca"/><stop offset="1" stop-color="#37649c"/></linearGradient>
-              <linearGradient id="ram-gold" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#f6d47d"/><stop offset="1" stop-color="#d89a39"/></linearGradient>
+              <linearGradient id="ram-skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6799d0"/><stop offset="1" stop-color="#37649c"/></linearGradient>
+              <linearGradient id="ram-gold" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#f8d986"/><stop offset="1" stop-color="#d79636"/></linearGradient>
             </defs>
-            <path d="M132 28Q168 108 132 188" fill="none" stroke="#714221" stroke-width="7" stroke-linecap="round"/>
-            <path d="M132 29Q164 108 132 187" fill="none" stroke="#c58b4c" stroke-width="2" stroke-linecap="round"/>
-            <path d="M148 99Q153 108 148 117" fill="none" stroke="#57351f" stroke-width="9" stroke-linecap="round"/>
-            <path d="M148 101Q151 108 148 115" fill="none" stroke="#c58b4c" stroke-width="2" stroke-linecap="round"/>
-            <path class="bow-string" d="M132 29 132 108 132 187" fill="none" stroke="#f7e8c9" stroke-width="1.5"/>
-            <path d="M56 145Q80 156 104 145L117 207Q105 216 87 190L80 180 73 190Q55 216 43 207Z" fill="url(#ram-gold)" stroke="#9e662e" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M57 154Q67 164 75 168L63 204 47 203Z" fill="#f5cb70"/>
-            <path d="M103 154Q93 164 85 168L97 204 113 203Z" fill="#f5cb70"/>
-            <path d="M73 157Q80 164 87 157L96 201Q88 198 80 183 72 198 64 201Z" fill="#fff1d2"/>
-            <path d="M48 205Q57 208 65 205L68 211Q66 216 56 216L47 213Q45 210 48 205ZM95 205Q103 208 112 205L115 211Q113 216 103 216L94 213Q92 210 95 205Z" fill="#714c39"/>
-            <path d="M51 211Q58 213 65 211M98 211Q105 213 112 211" fill="none" stroke="#d8ae68" stroke-width="1.5" stroke-linecap="round"/>
-            <path d="M58 91Q78 82 101 91L113 145Q101 157 83 158 64 158 47 145Z" fill="url(#ram-skin)" stroke="#274c78" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M59 94Q80 102 101 93L106 106Q81 115 54 105Z" fill="url(#ram-gold)" stroke="#a36d31" stroke-width="1.5" stroke-linejoin="round"/>
-            <path d="M63 105Q80 119 97 105L102 111Q93 139 80 150 67 139 58 111Z" fill="#fff1d2"/>
-            <path d="M65 107 80 119 95 107" fill="none" stroke="#d79c42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M64 132Q80 140 96 132" fill="none" stroke="#d9ad54" stroke-width="2"/>
-            <path d="M98 98Q108 94 118 100L148 103 148 112Q119 108 101 113Z" fill="url(#ram-skin)" stroke="#274c78" stroke-width="2" stroke-linejoin="round"/>
-            <path d="m136 99 8 3-3 9-8-3Z" fill="url(#ram-gold)" stroke="#9b682d" stroke-width="1"/>
-            <g class="bow-holding-hand" transform="translate(-13 0)">
-              <path d="M160 102Q164 99 168 102L171 106 169 109 171 112Q171 116 167 118L163 116 159 113 156 112Q153 110 156 107L159 107 157 105Q157 102 160 102Z" fill="url(#ram-skin)" stroke="#274c78" stroke-width="1.5" stroke-linejoin="round"/>
-              <path d="M160 106Q165 104 170 107M159 110Q165 108 170 111M161 114Q165 112 169 115" fill="none" stroke="#a9c5e5" stroke-width="1.3" stroke-linecap="round"/>
+            <!-- bow and string sit behind the character -->
+            <path d="M137 27Q168 108 137 190" fill="none" stroke="#633b22" stroke-width="8" stroke-linecap="round"/>
+            <path d="M137 29Q161 108 137 188" fill="none" stroke="#d09a56" stroke-width="2" stroke-linecap="round"/>
+            <path class="bow-string" d="M137 29 137 108 137 188" fill="none" stroke="#fff1cf" stroke-width="1.5"/>
+            <!-- legs and dhoti are one continuous silhouette -->
+            <path d="M55 141Q80 151 105 141L116 205Q105 216 88 190L80 177 72 190Q55 216 44 205Z" fill="url(#ram-gold)" stroke="#9a622c" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M80 151L96 201Q88 198 80 181 72 198 64 201Z" fill="#fff4d8"/>
+            <path d="M46 204Q56 207 65 204L68 211Q66 216 56 216L47 212ZM95 204Q104 207 113 204L116 211Q113 216 103 216L94 212Z" fill="#684936" stroke="#513526" stroke-width="1"/>
+            <path d="M51 210Q58 212 65 210M99 210Q106 212 113 210" fill="none" stroke="#e0b46d" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- torso, sash and collar share the same center line -->
+            <path d="M57 91Q80 82 103 91L108 143Q97 157 80 158 63 157 52 143Z" fill="url(#ram-skin)" stroke="#274c78" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M57 94Q80 103 103 94L106 106Q80 116 54 105Z" fill="url(#ram-gold)" stroke="#a36d31" stroke-width="1.5"/>
+            <path d="M63 106Q80 119 97 106L101 112Q93 139 80 150 67 139 59 112Z" fill="#fff1d2"/>
+            <path d="M65 107 80 119 95 107M65 132Q80 140 95 132" fill="none" stroke="#d79c42" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- rear arm holds the bow -->
+            <path d="M99 98Q109 94 118 100L149 103 149 112Q119 108 101 113Z" fill="url(#ram-skin)" stroke="#274c78" stroke-width="2" stroke-linejoin="round"/>
+            <g class="bow-holding-hand" transform="translate(-12 0)">
+              <path d="M160 102Q165 99 169 103L171 107 168 110 171 113Q170 118 166 118L160 114 156 112Q153 110 156 107L160 107 157 104Q157 102 160 102Z" fill="url(#ram-skin)" stroke="#274c78" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M160 106Q165 104 170 107M159 110Q165 108 170 111M161 114Q165 112 169 115" fill="none" stroke="#b1ccec" stroke-width="1.3" stroke-linecap="round"/>
             </g>
-            <path class="bow-drawing-arm" d="M57 101Q69 97 80 103L126 103 126 113Q82 111 60 117Z" fill="url(#ram-skin)" stroke="#274c78" stroke-width="2" stroke-linejoin="round"/>
+            <!-- front arm draws the string and stays above the torso -->
+            <path class="bow-drawing-arm" d="M56 101Q69 96 81 103L131 103 131 113Q83 111 59 117Z" fill="url(#ram-skin)" stroke="#274c78" stroke-width="2" stroke-linejoin="round"/>
             <g class="bow-drawing-hand">
-              <path d="M127 102Q131 99 135 103L137 108 134 111 137 114Q137 118 133 119L128 117 124 114 120 113Q117 111 120 108L124 108 122 105Q122 102 127 102Z" fill="url(#ram-skin)" stroke="#274c78" stroke-width="1.5" stroke-linejoin="round"/>
-              <path d="M127 106Q132 104 136 107M126 110Q132 108 136 111M128 114Q132 112 135 115" fill="none" stroke="#a9c5e5" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M130 102Q135 99 138 104L139 108 136 111 139 114Q138 119 133 119L128 116 123 113Q120 111 123 108L127 108 125 105Q125 102 130 102Z" fill="url(#ram-skin)" stroke="#274c78" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M130 106Q134 104 138 107M129 110Q134 108 138 111M131 114Q135 112 137 115" fill="none" stroke="#b1ccec" stroke-width="1.3" stroke-linecap="round"/>
             </g>
-            <path d="M73 83H87V96Q80 103 73 96Z" fill="url(#ram-skin)"/>
-            <path d="M57 60Q53 39 67 28 80 19 95 28 108 37 104 64L97 51Q89 43 78 45 66 46 61 60Z" fill="#30241e"/>
-            <circle cx="57" cy="64" r="5" fill="#3c70a9"/>
-            <circle cx="103" cy="64" r="5" fill="#3c70a9"/>
+            <!-- neck and head are layered cleanly over the torso -->
+            <path d="M72 81H88V96Q80 103 72 96Z" fill="url(#ram-skin)" stroke="#274c78" stroke-width="1.5"/>
+            <path d="M57 61Q53 42 65 30 80 18 95 29 108 40 104 63L97 51Q89 43 79 45 67 46 61 61Z" fill="#30241e"/>
+            <circle cx="57" cy="64" r="5" fill="#3c70a9"/><circle cx="103" cy="64" r="5" fill="#3c70a9"/>
             <circle cx="80" cy="61" r="23" fill="url(#ram-skin)" stroke="#2d5688" stroke-width="1.5"/>
             <path d="M56 48 63 29 73 35 80 13 89 34 99 27 105 49Q80 43 56 49Z" fill="url(#ram-gold)" stroke="#9b682d" stroke-width="2" stroke-linejoin="round"/>
             <path d="M57 46Q80 41 104 46L106 52Q80 47 55 53Z" fill="#f5dfa4" stroke="#aa793b" stroke-width="1.5"/>
-            <path d="M74 28 80 21 86 29 80 34Z" fill="#b84d43" stroke="#f7d986" stroke-width="1.5"/>
-            <circle cx="80" cy="29" r="2" fill="#fff1c5"/>
-            <path d="M70 59Q75 56 79 59M84 59Q89 56 94 59" fill="none" stroke="#253d5d" stroke-width="2" stroke-linecap="round"/>
-            <path d="M72 63Q75 66 78 63M85 63Q88 66 91 63" fill="none" stroke="#142d4b" stroke-width="2" stroke-linecap="round"/>
-            <path d="M80 63 78 70 82 71" fill="none" stroke="#2d5688" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M74 77Q80 81 86 77" fill="none" stroke="#183b63" stroke-width="2" stroke-linecap="round"/>
-            <path d="M75 48Q75 57 80 57 85 57 85 48" fill="none" stroke="#fff1d2" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M80 50V57" stroke="#b94b42" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="56" cy="67" r="2.5" fill="#f5d274"/>
-            <circle cx="104" cy="67" r="2.5" fill="#f5d274"/>
-            <path d="M70 151 83 160 97 151" fill="none" stroke="#f7d98b" stroke-width="3" stroke-linecap="round"/>
+            <path d="M74 28 80 21 86 29 80 34Z" fill="#b84d43" stroke="#f7d986" stroke-width="1.5"/><circle cx="80" cy="29" r="2" fill="#fff1c5"/>
+            <path d="M70 59Q75 56 79 59M84 59Q89 56 94 59M72 63Q75 66 78 63M85 63Q88 66 91 63" fill="none" stroke="#183653" stroke-width="2" stroke-linecap="round"/>
+            <path d="M80 63 78 70 82 71M74 77Q80 81 86 77" fill="none" stroke="#183b63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M75 48Q75 57 80 57 85 57 85 48" fill="none" stroke="#fff1d2" stroke-width="2.5" stroke-linecap="round"/><path d="M80 50V57" stroke="#b94b42" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="56" cy="67" r="2.5" fill="#f5d274"/><circle cx="104" cy="67" r="2.5" fill="#f5d274"/>
+            <path d="M70 151 80 158 90 151" fill="none" stroke="#f7d98b" stroke-width="3" stroke-linecap="round"/>
           </svg>
         </button>
       </div>
       <svg class="game-trajectory ${game.aimPointY !== null ? 'has-aim' : ''}" aria-hidden="true"><path class="trajectory-preview"></path><g class="game-projectile"><path class="arrow-shaft" d="M -15 0 H 19 M 9 -6 L 19 0 9 6" /><path class="arrow-fletching" d="M -15 0 L -6 -10 L -4 -3 Z M -15 0 L -6 10 L -4 3 Z" /></g></svg>
-      <div class="game-targets" aria-label="Ravan's answer heads">${question.options.map((option, index) => `<button class="game-head" data-game-aim="${index}" aria-label="Aim at head ${String.fromCharCode(65 + index)}: ${esc(option)}">
+      <div class="game-targets" aria-label="Ravan's answer heads">${question.options.map((option, index) => { const offset = game.layouts[game.index][index]; return `<button class="game-head" data-game-aim="${index}" style="--target-x:${offset.x}%;--target-y:${offset.y}px" aria-label="Aim at head ${String.fromCharCode(65 + index)}: ${esc(option)}">
         <span class="game-head-face">${ravanGameHeadSvg()}</span><span class="game-head-answer">${esc(option)}</span>
-      </button>`).join('')}</div>
+      </button>`; }).join('')}</div>
       <span class="game-stage-hint">Pull left. Move up to aim down; move down to aim up.</span>
     </div>
     <div class="game-controls"><p class="game-feedback" role="status">${esc(game.feedback || 'Aim at the head with the correct answer.')}</p>
@@ -234,7 +234,7 @@ function ravanGameResults() {
       <p class="muted">${game.outcome === 'victory' ? 'Your knowledge and steady aim won the day.' : 'Every answer is a chance to learn and try again.'}</p>
     </div>
     <div class="game-result-stats"><div><strong>${ravanGameDuration()}</strong><span>RUN TIME</span></div><div><strong>${correct}</strong><span>CORRECT SHOTS</span></div><div><strong>${wrong + missed}</strong><span>RAVAN STRIKES</span></div><div><strong>${game.hearts}/3</strong><span>HEARTS LEFT</span></div></div>
-    <div class="game-result-actions"><button class="button-primary" data-game-action="review">Review your answers <b>→</b></button><button class="button-secondary" data-game-action="again">Play again <b>↻</b></button><button class="button-secondary" data-game-action="home">Return home</button></div>
+    <div class="game-result-actions"><button class="button-primary" data-game-action="review">Review your answers <b>→</b></button><button class="button-secondary" data-game-action="again">Play again <b>↻</b></button><button class="button-secondary" data-game-action="home">Back to games</button></div>
   </section>`;
 }
 
@@ -289,12 +289,15 @@ function ravanGameSetBowDraw(bowSvg, pull) {
 function ravanGameShotGeometry(aimY, pullDistance) {
   const stage = document.querySelector('.game-scene');
   const bow = stage && stage.querySelector('.game-bow');
-  const target = stage && stage.querySelector('.game-head-face');
+  const top = stage?.getBoundingClientRect().top || 0;
+  const distance = rect => Math.abs(rect.top + rect.height / 2 - top - aimY);
+  const target = stage && [...stage.querySelectorAll('.game-head-face')]
+    .map(face => face.getBoundingClientRect()).sort((a, b) => distance(a) - distance(b))[0];
   if (!stage || !bow || !target) return null;
   const stageRect = stage.getBoundingClientRect();
   const bowRect = bow.getBoundingClientRect();
   const bowSvg = bow.querySelector('svg');
-  const targetRect = target.getBoundingClientRect();
+  const targetRect = target;
   if (!bowSvg) return null;
   const bowScale = Math.min(bowRect.width / 180, bowRect.height / 230);
   const offsetX = (bowRect.width - 180 * bowScale) / 2;
@@ -310,7 +313,7 @@ function ravanGameShotGeometry(aimY, pullDistance) {
   const endX = startX + (targetX - startX) * reach;
   const endY = startY + (aimY - startY) * reach;
   const scale = stageRect.width / 1050;
-  const gravity = 470 * scale;
+  const gravity = 100 * scale;
   const horizontalSpeed = (330 + Math.min(1, pullRatio) * 130) * scale;
   const duration = Math.max(.05, (endX - startX) / horizontalSpeed);
   const verticalSpeed = (endY - startY - .5 * gravity * duration * duration) / duration;
@@ -422,15 +425,13 @@ function ravanGameHandleClick(event) {
     return;
   }
   if (target.hasAttribute('data-game-aim')) {
-    if (!state.game || state.page !== 'game') return;
+    if (!state.game || state.page !== 'game' || state.game.isFiring) return;
     const stage = document.querySelector('.game-scene');
     const face = target.querySelector('.game-head-face');
     if (!stage || !face) return;
     const stageRect = stage.getBoundingClientRect();
     const faceRect = face.getBoundingClientRect();
-    const aimY = event.detail === 0
-      ? faceRect.top + faceRect.height / 2 - stageRect.top
-      : event.clientY - stageRect.top;
+    const aimY = faceRect.top + faceRect.height / 2 - stageRect.top;
     state.game.aimPointY = aimY;
     state.game.aimPullDistance = stageRect.width * .12;
     render();
@@ -457,7 +458,7 @@ function ravanGameHandleClick(event) {
     ravanGameStart(state.gameDifficulty || 'medium');
     return;
   } else if (action === 'quit' || action === 'home') {
-    state.page = 'home';
+    state.page = 'games';
     state.game = null;
   } else {
     return;
@@ -469,7 +470,7 @@ function ravanGameHandleClick(event) {
 document.addEventListener('click', ravanGameHandleClick, true);
 document.addEventListener('pointerdown', event => {
   const bow = event.target.closest('.game-bow');
-  if (!bow || state.page !== 'game' || !state.game) return;
+  if (!bow || state.page !== 'game' || !state.game || state.game.isFiring) return;
   event.preventDefault();
   const stage = document.querySelector('.game-scene');
   if (!stage) return;

@@ -140,3 +140,71 @@ body.dark .game-result-stats>div,body.dark .game-review-answer{background:var(--
   .game-result-actions{flex-wrap:wrap}
   .game-review-answer p{align-items:flex-start}
 }
+
+/* Continuous ridgelines extend below the meadow; no floating peaks or fog. */
+.game-mountain {
+  display:block; inset:auto 0 0; width:100%; height:78%; border:0;
+  opacity:1; pointer-events:none; background:#9ab5ba;
+  clip-path:polygon(0 41%,9% 23%,13% 28%,24% 5%,31% 27%,35% 23%,42% 40%,57% 12%,61% 17%,68% 0,80% 36%,92% 14%,100% 32%,100% 100%,0 100%);
+}
+.mountain-front {
+  height:60%; background:#678b84;
+  clip-path:polygon(0 28%,10% 16%,18% 32%,30% 8%,38% 24%,44% 17%,55% 39%,68% 15%,74% 21%,83% 6%,94% 28%,100% 22%,100% 100%,0 100%);
+}
+.game-hill {
+  inset:auto 0 0; width:100%; height:35%; border-radius:0; box-shadow:none;
+  background:linear-gradient(155deg,#87a466,#527858 65%); overflow:hidden;
+  clip-path:ellipse(83% 103% at 29% 103%);
+}
+.game-hill::after {
+  content:""; position:absolute; inset:35% -15% -50% 18%;
+  border-radius:50%; transform:rotate(-8deg); background:#436c50;
+  border-top:5px solid #70945e;
+}
+body.dark .mountain-back{background:#50656c}
+body.dark .mountain-front{background:#384f51}
+.game-head,.game-head:hover,.game-head.aimed {
+  transform:translate(var(--target-x),var(--target-y)); transition:none;
+}
+.game-head-answer{max-width:min(185px,65%)}
+@media(max-width:590px){.game-head-answer{max-width:75%}.game-targets{right:7%}}
+
+/* Arcade surfaces are scoped to the challenge, not the study dashboard. */
+.ravan-game-page {
+  --arcade-navy:#20304d;
+  --arcade-gold:#ffcc43;
+  --arcade-mint:#76ebbf;
+}
+.ravan-game-page .game-intro h1,.game-question h1,.game-difficulty-card strong {
+  font-family:var(--sans); font-weight:700; letter-spacing:-.035em;
+}
+.game-hud,.game-question,.game-controls {
+  background:var(--arcade-navy); color:white; border:0; border-radius:14px;
+  padding:14px clamp(12px,3vw,24px);
+}
+.game-question-meta,.ravan-health>span,.ravan-health>b {color:var(--arcade-mint);font-size:11px}
+.game-question h1,.game-controls .game-feedback {color:white}
+.game-controls {margin-top:12px}
+.game-feedback,.game-rules p,.game-difficulty-card small {font-size:13px}
+.game-level-tag,.ravan-game-page .button-primary {
+  background:var(--arcade-gold); color:#222d42; border:0; font-weight:700;
+}
+.ravan-game-page .button-primary {border-radius:12px;min-height:44px;font-size:14px;box-shadow:0 3px 0 #a87018}
+.game-difficulty-card.selected,body.dark .game-difficulty-card.selected {
+  border-color:#218268;box-shadow:inset 0 0 0 2px #218268;
+}
+.game-scene {background:linear-gradient(#56cef0,#b6efe0);border:2px solid #253851;border-radius:18px}
+.mountain-back {background:#70b9ce}
+.mountain-front {background:#328e93}
+.game-hill {background:linear-gradient(155deg,#a3dc56,#55a651)}
+.game-hill::after {background:#398553;border-color:#87cb52}
+.game-head-answer,body.dark .game-head-answer {
+  color:#fff;background:#20304d;border-radius:7px;padding:3px 7px;
+  line-height:1.25;font-size:clamp(11px,1.2vw,14px);
+}
+.game-head:focus-visible .game-head-answer,.game-head:hover .game-head-answer {
+  background:#ffcc43;color:#20304d;
+}
+.game-head-face {width:clamp(34px,5vw,53px);height:clamp(38px,5.5vw,58px)}
+.game-stage-hint {background:#20304d;color:white;padding:5px 8px;border-radius:6px;font-size:11px}
+.game-result-stats strong {font:700 26px var(--sans)}
