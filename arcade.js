@@ -1,5 +1,5 @@
 const arcadeModes = {
-  runner: { name: 'Gate Rush', icon: '⇈', action: 'Start run', hint: 'Read the answers, then start. Tap a lane to steer through its lettered gate.' },
+  runner: { name: 'Gate Rush', icon: '⇈', action: 'Start run', hint: 'Read the answers, then start. Tap a lane to steer continuously through each correct gate.' },
   stack: { name: 'Tower Tap', icon: '▥', action: 'Drop block', hint: 'Time your drop over the tower labeled with the correct answer. Each landed block stays for the next round.' },
   drop: { name: 'Peg Drop', icon: '⠿', action: 'Drop marble', hint: 'Slide the marble across the top. Drop it through the pegs into the correct pocket.' },
   puck: { name: 'Pocket Glide', icon: '◉', action: 'Launch puck', hint: 'Swipe toward the correct pocket. Bank off the sides, or use the angle slider and launch.' }
@@ -43,7 +43,7 @@ function arcadePage() {
       ${q.options.map((_,i)=>`<rect x="${i*360/n+1}" y="263" width="${360/n-2}" height="37" rx="5"/><text x="${(i+.5)*360/n}" y="287">${String.fromCharCode(65+i)}</text>`).join('')}
       <circle class="marble" r="9"/></svg>`}
     <p role="status">${arcade.result === null ? mode.hint : (arcade.result===q.correctOptionIndex?'Correct!':'Correct answer: '+esc(q.options[q.correctOptionIndex]))}</p>
-    ${arcade.result===null ? `${lanes?'':'<label>'+ (drop?'Drop position':'Launch angle')+' <input type="range" min="0" max="100" value="'+arcade.aim+'"></label>'}<button class="button-primary" data-launch>${mode.action}</button>` : '<button class="button-primary" data-next>'+ (arcade.index+1===arcade.questions.length?'See score':'Next round')+'</button>'}</section>`;
+    ${arcade.result===null ? `${lanes?(arcade.mode==='runner'&&arcade.runnerRunning?'':'<button class="button-primary" data-launch>'+mode.action+'</button>'):'<label>'+ (drop?'Drop position':'Launch angle')+' <input type="range" min="0" max="100" value="'+arcade.aim+'"></label><button class="button-primary" data-launch>'+mode.action+'</button>'}` : '<button class="button-primary" data-next>'+ (arcade.index+1===arcade.questions.length?'See score':'Next round')+'</button>'}</section>`;
 }
 
 function laneBoard(count) {
@@ -65,13 +65,13 @@ function bindLaneGame(board, game) {
   const runner = game.mode==='runner', count=game.questions[game.index].options.length;
   const width=360/count, piece=board.querySelector('[data-piece]'), gate=board.querySelector('[data-gate]');
   const button=document.querySelector('[data-launch]');
-  if(!button){piece.remove();return}
+  if(!button && !runner){piece.remove();return}
   game.towers ??= Array(count).fill(0);
-  let lane=0, x=width/2, y=runner?224:24, elapsed=0, fallTime=0, active=false, last=performance.now();
+  let lane=runner?(game.runnerLane ?? 0):0, x=lane*width+width/2, y=runner?224:24, elapsed=0, fallTime=0, active=runner&&(game.runnerRunning===true), last=performance.now();
   const steer=i=>{lane=Math.max(0,Math.min(count-1,i))};
   document.querySelectorAll('[data-lane]').forEach(el=>el.onclick=()=>steer(Number(el.dataset.lane)));
   const activate=()=>{if(active)return;active=true;button.disabled=true;if(!runner)lane=Math.floor(x/width)};
-  button.onclick=activate;
+  if(button)button.onclick=()=>{activate();game.runnerRunning=runner};
   board.onpointerdown=e=>{
     if(!runner){activate();return}
     const rect=board.getBoundingClientRect();
@@ -83,18 +83,26 @@ function bindLaneGame(board, game) {
     if(runner){
       x+=((lane+.5)*width-x)*(1-Math.exp(-14*dt));
       if(active)elapsed+=dt;
-      gate.setAttribute('transform',`translate(0 ${elapsed*(65+game.index*8)})`);
+      gate.setAttribute('transform',`translate(0 ${elapsed*(48+game.index*6)})`);
     }else if(active){
       fallTime+=dt;y=24+520*fallTime*fallTime;
     }else{
       elapsed+=dt;x=180-165*Math.cos(elapsed*(1.55+game.index*.12));
     }
     piece.setAttribute('transform',`translate(${x} ${y})`);
-    const landed=runner ? elapsed*(65+game.index*8)>=224 : y+8>=249-game.towers[lane]*19;
+    const landed=runner ? elapsed*(48+game.index*6)>=224 : y+8>=249-game.towers[lane]*19;
     if(active && landed){
       game.result=Math.floor(x/width);
       if(!runner)game.towers[game.result]++;
       if(game.result===game.questions[game.index].correctOptionIndex)game.score++;
+      if(runner){
+        game.index++;
+        game.result=null;
+        game.runnerLane=lane;
+        game.runnerRunning=true;
+        render();
+        return;
+      }
       render();return;
     }
     requestAnimationFrame(frame);

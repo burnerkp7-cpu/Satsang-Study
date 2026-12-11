@@ -19,6 +19,15 @@ body.dark {
 .brand-mark,.action-card .action-icon,.level-icon,.book-cover,.source-card-icon {
   background:var(--brown-bark);color:#fff3e2;
 }
+.brand-mark {
+  background:#f4eadb;
+}
+body.dark .brand-mark {
+  background:#4a4038;
+}
+body.dark .welcome-line .sun {
+  color:#efc89e;
+}
 .action-card .card-art {color:var(--dim-grey);opacity:.13}
 .progress-panel,body.dark .progress-panel,.pocket-game header {
   background:linear-gradient(112deg,var(--jet-black),var(--coffee-bean));color:#fff7ef;
