@@ -139,7 +139,28 @@ const welcomeLevelArt = {
 
 const welcomeIcon = (name, className) => `<svg class="${className}" aria-hidden="true" focusable="false"><use href="./welcome-icons.svg#${name}"/></svg>`;
 
-function render(){if(quoteTimer)window.clearInterval(quoteTimer);document.body.classList.toggle('dark',state.dark);const root=$('#app');root.innerHTML=state.page==='welcome'||!state.level?welcome():layout();bind();if(state.page==='arcade')bindArcade();if(state.level&&state.page==='home')quoteTimer=window.setInterval(()=>{state.quoteIndex=(state.quoteIndex+1)%footerQuotes.length;const quote=footerQuotes[state.quoteIndex],quoteCopy=$('.quote-copy'),quoteAttribution=$('.quote-attribution');if(quoteCopy&&quoteAttribution){quoteCopy.textContent=quote.text;quoteAttribution.textContent='— '+quote.attribution;}},30000);}
+function render() {
+  window.clearInterval(quoteTimer);
+  document.body.classList.toggle('dark', state.dark);
+  $('#app').innerHTML = state.page === 'welcome' || !state.level ? welcome() : layout();
+  bind();
+  if (state.page === 'arcade') bindArcade();
+  const progressHost = $('[data-study-progress]');
+  if (!progressHost) return;
+  progressHost.addEventListener('click', event => {
+    if (!event.target.closest('[data-progress-retry]')) return;
+    progressHost.focus({ preventScroll: true });
+    void refreshDashboardProgress();
+  });
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    quoteTimer = window.setInterval(() => {
+      state.quoteIndex = (state.quoteIndex + 1) % footerQuotes.length;
+      const quote = footerQuotes[state.quoteIndex];
+      $('.quote-copy').textContent = quote.text;
+      $('.quote-attribution').textContent = '— ' + quote.attribution;
+    }, 30000);
+  }
+}
 
 function welcome() {
   return `
@@ -169,10 +190,171 @@ function welcome() {
     </div>`;
 }
 
-function layout(){return `<div class="shell"><header class="topbar"><a class="brand" href="./index.html">${brandMark()}<span>Satsang<span class="brand-light">Study</span></span></a><nav class="topnav"><button type="button" data-action="home" class="nav-link ${state.page==='home'?'active':''}" aria-label="Home"${state.page==='home'?' aria-current="page"':''}><span aria-hidden="true">⌂</span> Home</button><button data-page="games" class="nav-link games-tab ${['games','arcade','game','game-setup','game-results'].includes(state.page)?'active':''}">Games</button><button class="level-pill" data-action="levels">${currentLevel().name}<span>⌄</span></button></nav><button class="theme-toggle" data-action="theme" aria-label="Toggle dark mode" aria-pressed="${state.dark}">${state.dark?'☼':'☾'}</button></header><main class="main-area" tabindex="-1">${state.page==='home'?dashboard():state.page==='library'?library():state.page==='reader'?reader():state.page==='paper-reader'?paperReader():state.page==='config'?config():state.page==='quiz'?quiz():state.page==='results'?results():state.page==='games'?gamesPage():state.page==='arcade'?arcadePage():state.page==='game-setup'?ravanGameSetup():state.page==='game'?ravanGamePlay():state.page==='game-results'?ravanGameResults():review()}</main><footer class="site-footer"><span>Made for a steady, thoughtful study practice.</span><a href="${MATERIALS}" target="_blank" rel="noreferrer">BAPS official materials ↗</a></footer></div>${state.drawer?drawer():''}${state.modal?levelModal():''}`}
-function dashboard(){const l=currentLevel(),missed=JSON.parse(localStorage.getItem('satsang-missed')||'[]'),answered=Number(localStorage.getItem('satsang-answered')||0),acc=Number(localStorage.getItem('satsang-accuracy')||0),quote=footerQuotes[state.quoteIndex];return `<div class="welcome-line"><div><div class="eyebrow"><span class="eyebrow-dot"></span> YOUR LEARNING SPACE</div><h1>Jay Swãminãrãyan <span class="sun">☼</span></h1><p class="muted">Your next small step begins right here.</p></div></div><section class="progress-panel"><div class="panel-heading"><div><span class="eyebrow light-eyebrow">YOUR PROGRESS</span><h2>A practice that grows with you.</h2></div><span class="progress-spark">✳</span></div><div class="stats-row"><div class="stat"><strong>${answered}</strong><span>Questions answered</span></div><div class="stat"><strong>${acc}%</strong><span>Overall accuracy</span></div><div class="stat"><strong>${l.books.length}</strong><span>Books in your level</span></div></div><div class="book-progress">${l.books.slice(0,4).map((b,i)=>`<div class="book-progress-item"><div><span>${esc(b)}</span><small>${[0,0,0,0][i]}%</small></div><div class="progress-track"><i style="width:0%"></i></div></div>`).join('')}</div></section><div class="section-head"><div><div class="eyebrow">PICK UP WHERE YOU ARE</div><h2>Your study desk</h2></div><span class="section-note">A few minutes is a good start.</span></div><div class="action-grid"><button class="action-card read-card" data-page="library"><span class="action-icon">▤</span><span class="action-kicker">EXPLORE YOUR BOOKS</span><strong>Read &amp; study</strong><span class="action-desc">Settle into a chapter and explore the official study materials.</span><span class="action-cta">Open library <b>↗</b></span><span class="card-art">▤</span></button><button class="action-card quiz-card" data-page="config"><span class="action-icon">◎</span><span class="action-kicker">BUILD YOUR CONFIDENCE</span><strong>Practice test</strong><span class="action-desc">Choose a book and difficulty to shape a focused practice session.</span><span class="action-cta">Set up a test <b>↗</b></span><span class="card-art">✳</span></button><button class="action-card review-card ${missed.length?'':'disabled-card'}" data-action="missed" ${missed.length?'':'title="Missed questions will appear here after you complete a practice session."'}><span class="action-icon">♧</span><span class="action-kicker">A SECOND LOOK</span><strong>Quick review</strong><span class="action-desc">Return to questions you’d like to revisit, at your own pace.</span><span class="action-cta">${missed.length?'Review '+missed.length+' questions':'No missed questions yet'} <b>↗</b></span><span class="card-art">↺</span></button></div><div class="quote-strip"><p class="quote-text" aria-live="polite" aria-atomic="true"><q class="quote-copy">${esc(quote.text)}</q><cite class="quote-attribution">— ${esc(quote.attribution)}</cite></p></div>`}
-function bookCard(b,i){return `<article class="book-card"><div class="book-cover cover-${i%5}"><span>${['✧','◈','❋','✦','ॐ'][i%5]}</span><small>${currentLevel().short.toUpperCase()}</small></div><div class="book-info"><span class="book-meta">${String(i+1).padStart(2,'0')} &nbsp;·&nbsp; OFFICIAL STUDY BOOK</span><h3>${esc(b)}</h3><p>The official PDF opens right here in your reading space.</p><div class="book-actions"><button class="text-button" data-read="${esc(b)}">Read in app <b>→</b></button><span class="embedded-label">PDF READER</span></div></div></article>`}
-function library(){return `<div class="page-intro"><button class="back-link" data-action="home">← &nbsp;Dashboard</button><div class="eyebrow"><span class="eyebrow-dot"></span> DIGITAL LIBRARY</div><h1>Your books, <em>all in one place.</em></h1><p class="muted">Choose a title to read its official PDF inside the app.</p><div class="library-count"><span>${currentLevel().books.length} BOOKS</span><span>·</span><span>${currentLevel().name}</span></div></div><div class="book-grid">${currentLevel().books.map(bookCard).join('')}</div><div class="info-note"><span>ⓘ</span><p>Each book opens in the in-app PDF reader. Verified practice questions are available for some titles; choose Practice Test to see the current source counts.</p><a href="${MATERIALS}" target="_blank" rel="noreferrer">BAPS materials ↗</a></div>`}
+function layout() {
+  const isDashboard = state.page === 'home';
+  const isLibrary = state.page === 'library';
+  const usesStudyShell = isDashboard || isLibrary;
+  const gamesActive = ['games', 'arcade', 'game', 'game-setup', 'game-results'].includes(state.page);
+  return `<div class="shell${usesStudyShell ? ' study-shell' : ''}${isDashboard ? ' dashboard-shell' : isLibrary ? ' library-shell' : ''}">
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="Satsang Study">
+        ${usesStudyShell ? welcomeIcon('tilak', 'study-brand-mark') : brandMark()}
+        <span>Satsang<span class="brand-light">Study</span></span>
+      </a>
+      <nav class="topnav" aria-label="Study navigation">
+        <button type="button" data-action="home" class="nav-link ${usesStudyShell ? 'active' : ''}" aria-label="Home"${isDashboard ? ' aria-current="page"' : ''}>
+          ${usesStudyShell ? welcomeIcon('home', 'study-home-icon') : '<span aria-hidden="true">⌂</span>'} Home
+        </button>
+        <button type="button" data-page="games" class="nav-link games-tab ${gamesActive ? 'active' : ''}">Games</button>
+        <button type="button" class="level-pill" data-action="levels">${currentLevel().name}<span aria-hidden="true">⌄</span></button>
+      </nav>
+      <button type="button" class="theme-toggle" data-action="theme" aria-label="Toggle dark mode" aria-pressed="${state.dark}">
+        ${usesStudyShell ? welcomeIcon(state.dark ? 'sun' : 'moon', 'study-theme-icon') : (state.dark ? '☼' : '☾')}
+      </button>
+    </header>
+    <main class="main-area" tabindex="-1">${isDashboard ? dashboard() : state.page==='library'?library():state.page==='reader'?reader():state.page==='paper-reader'?paperReader():state.page==='config'?config():state.page==='quiz'?quiz():state.page==='results'?results():state.page==='games'?gamesPage():state.page==='arcade'?arcadePage():state.page==='game-setup'?ravanGameSetup():state.page==='game'?ravanGamePlay():state.page==='game-results'?ravanGameResults():review()}</main>
+    ${usesStudyShell ? '' : `<footer class="site-footer"><span>Made for a steady, thoughtful study practice.</span><a href="${MATERIALS}" target="_blank" rel="noreferrer">BAPS official materials ↗</a></footer>`}
+  </div>${state.drawer ? drawer() : ''}${state.modal ? levelModal() : ''}`;
+}
+
+const dashboardWeekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const failedProgressWrites = new Set();
+let dashboardProgressView;
+
+function dashboardProgress() {
+  const level = currentLevel();
+  const view = dashboardProgressView?.level === level.id ? dashboardProgressView : { status: 'loading' };
+  const { data, status, pending, rejected } = view;
+  const bankIds = new Set(levelQuestions().map(question => question.id));
+  const covered = data ? new Set(data.uniqueQuestionIds.filter(id => bankIds.has(id))).size : 0;
+  const coverage = data && bankIds.size ? Math.round(100 * covered / bankIds.size) : null;
+  const accuracy = data?.answered ? Math.round(100 * data.correct / data.answered) + '%' : '—';
+  const maxDaily = Math.max(1, ...(data?.days.map(day => day.answered) ?? []));
+  const heading = status === 'loading' ? 'Loading study progress…' : status === 'error'
+    ? 'Study progress is unavailable.' : pending ? 'Practice is waiting to sync.' : '';
+  const warning = rejected || failedProgressWrites.has(level.id) ? 'Some practice could not be saved.' : '';
+  const retry = status === 'error' || Boolean(pending);
+
+  return `<div class="dashboard-progress">
+    <div class="dashboard-coverage">
+      <div class="dashboard-ring"${coverage === null ? '' : ` role="img" aria-label="${covered} of ${bankIds.size} unique questions answered"`}>
+        <svg viewBox="0 0 132 132" aria-hidden="true" focusable="false">
+          <circle class="dashboard-ring-track" cx="66" cy="66" r="59"/>
+          ${coverage ? `<circle class="dashboard-ring-fill" cx="66" cy="66" r="59" pathLength="100" stroke-dasharray="${coverage} 100" transform="rotate(-90 66 66)"/>` : ''}
+        </svg>
+        <div class="dashboard-ring-text">${coverage === null ? '' : '<span class="sr-only">Question bank coverage: </span>'}
+          <strong data-progress-coverage>${coverage === null ? '—' : coverage + '%'}</strong>
+          <span>Bank covered</span>
+        </div>
+      </div>
+    </div>
+    <dl class="dashboard-totals">
+      <div><dt>Questions answered</dt><dd data-progress-answered>${data?.answered.toLocaleString() ?? '—'}</dd></div>
+      <div><dt>Overall accuracy</dt><dd data-progress-accuracy>${accuracy}</dd></div>
+      <div><dt>Books</dt><dd>${level.books.length}</dd></div>
+    </dl>
+    <ol class="dashboard-chart" aria-label="Questions answered this week, Monday through Sunday">
+      ${dashboardWeekdays.map((weekday, index) => {
+        const day = data?.days[index];
+        const date = day?.date;
+        const label = day ? `${weekday}, ${date}: ${day.answered} answered` : weekday;
+        return `<li class="dashboard-day${data && date === data.today ? ' dashboard-today' : ''}"${day ? ` data-progress-day="${esc(date)}" data-answered="${day.answered}"` : ''} title="${esc(label)}">
+          <span class="sr-only">${esc(label)}</span>
+          <span class="dashboard-bar-slot" aria-hidden="true">${day?.answered ? `<span class="dashboard-bar" style="--bar-size:${100 * day.answered / maxDaily}%"><span>${day.answered}</span></span>` : ''}</span>
+          <span aria-hidden="true">${weekday}</span>
+        </li>`;
+      }).join('')}
+    </ol>
+    <div class="dashboard-progress-note" role="status"${heading || warning ? '' : ' hidden'}>
+      ${[heading, warning].filter(Boolean).join(' ')}
+      ${retry ? '<button type="button" data-progress-retry>Retry</button>' : ''}
+    </div>
+  </div>`;
+}
+
+function updateDashboardProgress() {
+  const host = $('[data-study-progress]');
+  if (host) host.innerHTML = dashboardProgress();
+}
+
+async function refreshDashboardProgress() {
+  const level = currentLevel().id;
+  const view = { level, status: 'loading' };
+  dashboardProgressView = view;
+  updateDashboardProgress();
+  try {
+    view.data = await studyProgress.load(level);
+    view.status = 'ready';
+  } catch {
+    view.status = 'error';
+  }
+  try {
+    Object.assign(view, studyProgress.queueStatus(level));
+  } catch {
+    view.status = 'error';
+  }
+  if (dashboardProgressView === view && state.page === 'home' && currentLevel().id === level) {
+    updateDashboardProgress();
+  }
+}
+
+function openDashboard() {
+  state.page = 'home';
+  state.drawer = null;
+  state.modal = false;
+  state.reviewSet = null;
+  dashboardProgressView = undefined;
+  render();
+  window.scrollTo(0, 0);
+  $('.main-area').focus({ preventScroll: true });
+  void refreshDashboardProgress();
+}
+
+function dashboard() {
+  const quote = footerQuotes[state.quoteIndex];
+  return `
+    <div class="dashboard-content">
+      <div class="dashboard-greeting">
+        <h1>Jay Swãminãrãyan</h1>
+        <div class="study-divider" aria-hidden="true">${welcomeIcon('lotus', 'study-lotus')}</div>
+      </div>
+      <section class="dashboard-progress-host" data-study-progress aria-label="Study progress" tabindex="-1">${dashboardProgress()}</section>
+      <div class="dashboard-cards" role="group" aria-label="Study tools">
+        <button type="button" class="dashboard-card" data-page="library">
+          ${welcomeIcon('dashboard-book', 'dashboard-card-art')}
+          <span>Read and Study</span>
+        </button>
+        <button type="button" class="dashboard-card" data-page="config">
+          ${welcomeIcon('lotus', 'dashboard-card-art dashboard-card-lotus')}
+          <span>Practice Tests</span>
+        </button>
+        <button type="button" class="dashboard-card" data-action="missed">
+          ${welcomeIcon('dashboard-lamp', 'dashboard-card-art')}
+          <span>Quick Review</span>
+        </button>
+      </div>
+      <figure class="dashboard-quote">
+        <blockquote><q class="quote-copy">${esc(quote.text)}</q></blockquote>
+        <figcaption class="quote-attribution">— ${esc(quote.attribution)}</figcaption>
+      </figure>
+    </div>`;
+}
+function library() {
+  const level = currentLevel();
+  return `<div class="library-content">
+    <button type="button" class="library-back" data-action="home"><span aria-hidden="true">←</span> Dashboard</button>
+    <div class="library-heading">
+      <h1>${esc(level.name)}</h1>
+      <div class="study-divider" aria-hidden="true">${welcomeIcon('lotus', 'study-lotus')}</div>
+    </div>
+    <ul class="library-books" aria-label="Study books">
+      ${level.books.map(book => `<li class="library-book">
+        <h2>${esc(book)}</h2>
+        <button type="button" data-read="${esc(book)}" aria-label="Read ${esc(book)}">Read</button>
+      </li>`).join('')}
+    </ul>
+  </div>`;
+}
 function pdfViewer(url,title){return `<iframe class="pdf-frame" title="${esc(title)} PDF reader" src="${url}#toolbar=1&navpanes=0&view=FitH" loading="eager" allow="fullscreen"></iframe>`}
 function reader(){const b=state.book||currentLevel().books[0],url=pdfUrl(b);return `<div class="reader-head"><button class="back-link" data-page="library">← &nbsp;Library</button><span class="reader-label">${currentLevel().name.toUpperCase()} &nbsp;·&nbsp; OFFICIAL TEXT</span></div><div class="reader-layout"><aside class="chapter-sidebar"><span class="eyebrow">IN THIS BOOK</span><h3>${esc(b)}</h3><div class="chapter-placeholder"><span class="chapter-number">PDF</span><p>Read the official book here. Use the PDF controls to navigate pages and chapters.</p></div><span class="embedded-label">READING IN APP</span></aside><section class="reader-page"><div class="reader-toolbar"><span>OFFICIAL BAPS TEXT · PDF READER</span><a class="reader-status" href="${url}" target="_blank" rel="noreferrer">Open original PDF ↗</a></div>${url?pdfViewer(url,b):`<div class="pdf-unavailable"><span>◈</span><strong>PDF link not available</strong><p>This title does not have a direct PDF link yet.</p></div>`}<div class="reader-bottom"><span>✧ &nbsp;Your reading progress is yours to set.</span><button data-page="config" data-book="${esc(b)}">Test me on this book <b>→</b></button></div></section></div>`}
 function paperReader(){const paper=examPapers.find(p=>p.id===state.paperId);return `<div class="reader-head"><button class="back-link" data-page="config">← &nbsp;Practice sources</button><span class="reader-label">${currentLevel().name.toUpperCase()} &nbsp;·&nbsp; OFFICIAL PAPER</span></div><section class="paper-reader"><div class="reader-toolbar"><span>${esc(paper?.title||'Official exam paper')}</span><a class="reader-status" href="${paper?.url||'#'}" target="_blank" rel="noreferrer">Open original PDF ↗</a></div>${paper?pdfViewer(paper.url,paper.title):'<p>Paper unavailable.</p>'}<p class="paper-reader-note">Official BAPS PDF · displayed in the in-app viewer</p></section>`}
@@ -216,6 +398,52 @@ function drawer(){
   return `<div class="drawer-scrim" data-action="closeDrawer"><aside class="review-drawer" data-drawer><button class="drawer-close" data-action="closeDrawer">×</button><div class="eyebrow">TOPIC DEEP DIVE</div><h2>${esc(q.chapterTitle||q.bookTitle)}</h2><span class="source-pill">${sourceBadge(q)}</span><p><strong>Source:</strong> ${esc(q.bookTitle)}${q.chapterNumber!==undefined?` · ${typeof q.chapterNumber==='number'?'Chapter':'Reference'} ${esc(q.chapterNumber)}`:''}</p><h3>What this question tests</h3><p>${esc(q.chapterSummary)}</p><section class="drawer-answer ${correct?'':'drawer-answer-wrong'}"><span>${correct?'✓ Your answer was right':'↺ Let’s correct the mix-up'}</span><p><strong>Your answer:</strong> ${esc(answer===undefined?'No option selected':q.options[answer])}</p><p><strong>Correct answer:</strong> ${esc(q.options[q.correctOptionIndex])}</p><h4>Why the correct answer fits</h4><p>${esc(q.answerExplanation||q.chapterSummary)} The cited source identifies <strong>${esc(q.options[q.correctOptionIndex])}</strong> for this question.</p>${!correct?`<p class="drawer-correction">Your selected option doesn’t match that source detail. Use the event or person named in the takeaway above to distinguish the correct choice.</p>`:''}</section><h3>${isPaper?'Official answer reference':'From the book'}</h3><blockquote>${esc(q.bookExcerpt)}</blockquote>${q.sourceUrl?`<a class="reader-status" href="${esc(q.sourceUrl)}" target="_blank" rel="noreferrer">Open official source ↗</a>`:''}<button class="button-primary" data-action="markReviewed">${state.reviewed.includes(q.id)?'Reviewed ✓':'Got it · Mark reviewed'}</button></aside></div>`
 }
 function levelModal(){return `<div class="modal-scrim" data-action="closeModal"><section class="level-modal"><button class="drawer-close" data-action="closeModal">×</button><div class="eyebrow">YOUR LEARNING SPACE</div><h2>Switch your exam level</h2><p>Your progress stays saved on this device.</p><div class="modal-levels">${levels.map(l=>`<button class="modal-level ${state.level===l.id?'selected':''}" data-level="${l.id}"><span>${l.icon}</span><strong>${l.name}</strong><span>${state.level===l.id?'✓':'→'}</span></button>`).join('')}</div></section></div>`}
-function finishQuiz(){const correct=state.quiz.filter(q=>state.answers[q.id]===q.correctOptionIndex).length,missed=state.quiz.filter(q=>state.answers[q.id]!==q.correctOptionIndex),gameMissed=JSON.parse(localStorage.getItem('satsang-missed')||'[]').filter(item=>item.source==='ravan-game'&&!missed.some(q=>q.id===(item.question||item).id));localStorage.setItem('satsang-answered',String(Number(localStorage.getItem('satsang-answered')||0)+state.quiz.length));localStorage.setItem('satsang-accuracy',String(Math.round(correct/state.quiz.length*100)));localStorage.setItem('satsang-missed',JSON.stringify([...missed.map(q=>({question:q,answer:state.answers[q.id]})),...gameMissed]));state.page='results';render()}
-function bind(){document.querySelectorAll('[data-level]').forEach(el=>el.onclick=()=>{state.level=el.dataset.level;state.source='everything';state.book=null;state.paperId=null;localStorage.setItem('satsang-level',state.level);state.modal=false;state.page='home';render();window.scrollTo(0,0);$('.main-area').focus({preventScroll:true})});document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>{if(el.dataset.book)state.book=el.dataset.book;state.page=el.dataset.page;render()});document.querySelectorAll('[data-read]').forEach(el=>el.onclick=()=>{state.book=el.dataset.read;state.page='reader';render()});document.querySelectorAll('[data-paper]').forEach(el=>el.onclick=()=>{state.paperId=el.dataset.paper;state.page='paper-reader';render()});document.querySelectorAll('[data-source]').forEach(el=>el.onclick=()=>{state.source=el.dataset.source;if(el.dataset.book)state.book=el.dataset.book;render()});document.querySelectorAll('[data-filter]').forEach(el=>el.onclick=()=>{state.filter=el.dataset.filter;render()});document.querySelectorAll('[data-answer]').forEach(el=>el.onclick=()=>{const q=state.quiz[state.current];state.answers[q.id]=Number(el.dataset.answer);render()});document.querySelectorAll('[data-review-topic]').forEach(el=>el.onclick=()=>{state.reviewScroll=window.scrollY;state.drawer=(state.reviewSet||state.quiz).find(q=>q.id===el.dataset.reviewTopic);render();window.scrollTo(0,state.reviewScroll||0)});document.querySelectorAll('[data-difficulty]').forEach(el=>el.onclick=()=>{state.difficulty=el.dataset.difficulty;render()});document.querySelectorAll('[data-question-count]').forEach(el=>el.oninput=()=>{state.questionTotal=Number(el.value);localStorage.setItem('satsang-question-total',String(state.questionTotal));const output=$('#question-count-output');if(output)output.value=String(state.questionTotal)});document.querySelectorAll('[data-action]').forEach(el=>el.onclick=e=>{e.stopPropagation();const a=el.dataset.action;if(a==='home'){state.page='home';state.drawer=null;state.modal=false;state.reviewSet=null;render();window.scrollTo(0,0)}if(a==='theme'){const restoreFocus=document.activeElement===el;state.dark=!state.dark;localStorage.setItem('satsang-dark',state.dark);render();if(restoreFocus)$('[data-action=theme]').focus({preventScroll:true})}if(a==='levels'){state.modal=true;render()}if(a==='timer'){state.timed=!state.timed;render()}if(a==='start'){state.quiz=selectPracticeQuestions();state.answers={};state.bookmarks=[];state.current=0;state.reviewSet=null;state.page='quiz';render()}if(a==='missed'){const saved=JSON.parse(localStorage.getItem('satsang-missed')||'[]');state.reviewSet=saved.map(x=>x.question||x);state.answers=Object.fromEntries(saved.map(x=>[(x.question||x).id,x.answer]));state.filter='incorrect';state.page='review';render()}if(a==='previous'){state.current=Math.max(0,state.current-1);render()}if(a==='next'){state.current=Math.min(state.quiz.length-1,state.current+1);render()}if(a==='bookmark'){const id=state.quiz[state.current].id;state.bookmarks=state.bookmarks.includes(id)?state.bookmarks.filter(x=>x!==id):[...state.bookmarks,id];render()}if(a==='submitQuiz')finishQuiz();if(a==='reviewAll'){state.reviewSet=null;state.filter='all';state.page='review';render()}if(a==='reviewMissed'){const missed=state.quiz.filter(q=>state.answers[q.id]!==q.correctOptionIndex);state.quiz=missed;state.answers={};state.current=0;state.page='quiz';render()}if(a==='quitQuiz'){state.page='config';render()}if(a==='markReviewed'){const id=state.drawer.id;if(!state.reviewed.includes(id))state.reviewed.push(id);state.drawer=null;render();window.scrollTo(0,state.reviewScroll||0)}if(a==='closeModal'){state.modal=false;render()}if(a==='closeDrawer'){state.drawer=null;render();window.scrollTo(0,state.reviewScroll||0)}});document.onkeydown=e=>{if(state.page!=='quiz'||!state.quiz.length)return;const key=e.key.toLowerCase();if(['1','2','3','4'].includes(key)){state.answers[state.quiz[state.current].id]=Number(key)-1;render()}else if(key==='arrowleft'){state.current=Math.max(0,state.current-1);render()}else if(key==='arrowright'){state.current=Math.min(state.quiz.length-1,state.current+1);render()}};}
+function finishQuiz() {
+  const correct = state.quiz.filter(question => state.answers[question.id] === question.correctOptionIndex).length;
+  const missed = state.quiz.filter(question => state.answers[question.id] !== question.correctOptionIndex);
+  const gameMissed = JSON.parse(localStorage.getItem('satsang-missed') || '[]')
+    .filter(item => item.source === 'ravan-game' && !missed.some(question => question.id === (item.question || item).id));
+  localStorage.setItem('satsang-answered', String(Number(localStorage.getItem('satsang-answered') || 0) + state.quiz.length));
+  localStorage.setItem('satsang-accuracy', String(Math.round(correct / state.quiz.length * 100)));
+  localStorage.setItem('satsang-missed', JSON.stringify([
+    ...missed.map(question => ({ question, answer: state.answers[question.id] })),
+    ...gameMissed
+  ]));
+  const level = currentLevel().id;
+  const answers = state.quiz.filter(question => Number.isInteger(state.answers[question.id]))
+    .map(question => ({ questionId: question.id, correct: state.answers[question.id] === question.correctOptionIndex }));
+  void studyProgress.record(level, answers).catch(() => { failedProgressWrites.add(level); });
+  state.page = 'results';
+  render();
+}
+function navigateStudyPage(control) {
+  const from = state.page;
+  const to = control.dataset.page;
+  if (control.dataset.book) {
+    state.book = control.dataset.book;
+    if (to === 'config') state.source = 'book';
+  }
+  state.page = to;
+  render();
+  if (to === 'library' || to === 'reader' || from === 'reader') {
+    window.scrollTo(0, 0);
+    if (to === 'library' && from === 'reader') {
+      const bookButton = Array.from(document.querySelectorAll('[data-read]'))
+        .find(button => button.dataset.read === state.book);
+      if (bookButton) {
+        bookButton.focus();
+        return;
+      }
+    }
+    $('.main-area').focus({ preventScroll: true });
+  }
+}
+
+function bind(){document.querySelectorAll('[data-level]').forEach(el=>el.onclick=()=>{state.level=el.dataset.level;state.source='everything';state.book=null;state.paperId=null;localStorage.setItem('satsang-level',state.level);openDashboard()});document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>navigateStudyPage(el));document.querySelectorAll('[data-read]').forEach(el=>el.onclick=()=>{state.book=el.dataset.read;state.page='reader';render();window.scrollTo(0,0);$('.main-area').focus({preventScroll:true})});document.querySelectorAll('[data-paper]').forEach(el=>el.onclick=()=>{state.paperId=el.dataset.paper;state.page='paper-reader';render()});document.querySelectorAll('[data-source]').forEach(el=>el.onclick=()=>{state.source=el.dataset.source;if(el.dataset.book)state.book=el.dataset.book;render()});document.querySelectorAll('[data-filter]').forEach(el=>el.onclick=()=>{state.filter=el.dataset.filter;render()});document.querySelectorAll('[data-answer]').forEach(el=>el.onclick=()=>{const q=state.quiz[state.current];state.answers[q.id]=Number(el.dataset.answer);render()});document.querySelectorAll('[data-review-topic]').forEach(el=>el.onclick=()=>{state.reviewScroll=window.scrollY;state.drawer=(state.reviewSet||state.quiz).find(q=>q.id===el.dataset.reviewTopic);render();window.scrollTo(0,state.reviewScroll||0)});document.querySelectorAll('[data-difficulty]').forEach(el=>el.onclick=()=>{state.difficulty=el.dataset.difficulty;render()});document.querySelectorAll('[data-question-count]').forEach(el=>el.oninput=()=>{state.questionTotal=Number(el.value);localStorage.setItem('satsang-question-total',String(state.questionTotal));const output=$('#question-count-output');if(output)output.value=String(state.questionTotal)});document.querySelectorAll('[data-action]').forEach(el=>el.onclick=e=>{e.stopPropagation();const a=el.dataset.action;if(a==='home')openDashboard();if(a==='theme'){const restoreFocus=document.activeElement===el;state.dark=!state.dark;localStorage.setItem('satsang-dark',state.dark);render();if(restoreFocus)$('[data-action=theme]').focus({preventScroll:true})}if(a==='levels'){state.modal=true;render()}if(a==='timer'){state.timed=!state.timed;render()}if(a==='start'){state.quiz=selectPracticeQuestions();state.answers={};state.bookmarks=[];state.current=0;state.reviewSet=null;state.page='quiz';render()}if(a==='missed'){const saved=JSON.parse(localStorage.getItem('satsang-missed')||'[]');state.reviewSet=saved.map(x=>x.question||x);state.answers=Object.fromEntries(saved.map(x=>[(x.question||x).id,x.answer]));state.filter='incorrect';state.page='review';render()}if(a==='previous'){state.current=Math.max(0,state.current-1);render()}if(a==='next'){state.current=Math.min(state.quiz.length-1,state.current+1);render()}if(a==='bookmark'){const id=state.quiz[state.current].id;state.bookmarks=state.bookmarks.includes(id)?state.bookmarks.filter(x=>x!==id):[...state.bookmarks,id];render()}if(a==='submitQuiz')finishQuiz();if(a==='reviewAll'){state.reviewSet=null;state.filter='all';state.page='review';render()}if(a==='reviewMissed'){const missed=state.quiz.filter(q=>state.answers[q.id]!==q.correctOptionIndex);state.quiz=missed;state.answers={};state.current=0;state.page='quiz';render()}if(a==='quitQuiz'){state.page='config';render()}if(a==='markReviewed'){const id=state.drawer.id;if(!state.reviewed.includes(id))state.reviewed.push(id);state.drawer=null;render();window.scrollTo(0,state.reviewScroll||0)}if(a==='closeModal'){state.modal=false;render()}if(a==='closeDrawer'){state.drawer=null;render();window.scrollTo(0,state.reviewScroll||0)}});document.onkeydown=e=>{if(state.page!=='quiz'||!state.quiz.length)return;const key=e.key.toLowerCase();if(['1','2','3','4'].includes(key)){state.answers[state.quiz[state.current].id]=Number(key)-1;render()}else if(key==='arrowleft'){state.current=Math.max(0,state.current-1);render()}else if(key==='arrowright'){state.current=Math.min(state.quiz.length-1,state.current+1);render()}};}
 render();
+
+window.addEventListener('online', () => {
+  if (state.page === 'home') void refreshDashboardProgress();
+  else void studyProgress.sync().catch(() => {});
+});
+void studyProgress.sync().catch(() => {});
