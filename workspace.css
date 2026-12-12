@@ -1,0 +1,146 @@
+.workspace-shell,
+.workspace-overlay {
+  --workspace-serif: Georgia, "Times New Roman", serif;
+  --workspace-ink: #30261e;
+  --workspace-muted: #625344;
+  --workspace-line: #8f74524a;
+  --workspace-panel: #fff8ebad;
+  --workspace-panel-strong: #fffaf1ee;
+  --workspace-soft: #a5815324;
+  --workspace-accent: #82502b;
+  --workspace-action-ink: #fff8ee;
+  --workspace-correct: #315c43;
+  --workspace-danger: #923d36;
+  --workspace-radius: clamp(16px, 1.6vw, 24px);
+  --workspace-shadow: 0 12px 44px #40312719, inset 0 1px #fffdf5b8;
+  --ink: var(--workspace-ink);
+  --muted: var(--workspace-muted);
+  --line: var(--workspace-line);
+  --white: var(--workspace-panel-strong);
+  --paper: #f2ede1;
+  --amber: var(--workspace-accent);
+  --amber-deep: var(--workspace-accent);
+  --amber-pale: var(--workspace-soft);
+}
+
+body.dark :is(.workspace-shell, .workspace-overlay) {
+  --workspace-ink: #fff1dc;
+  --workspace-muted: #d9c8bd;
+  --workspace-line: #f3cc9f40;
+  --workspace-panel: #232132cf;
+  --workspace-panel-strong: #211f2de9;
+  --workspace-soft: #f1d0ad1e;
+  --workspace-accent: #f6c793;
+  --workspace-action-ink: #302118;
+  --workspace-correct: #a6d3ae;
+  --workspace-danger: #ffb0a2;
+  --workspace-shadow: 0 12px 44px #0c0b1b53, inset 0 1px #ffeada29;
+  --paper: #1c1926;
+}
+
+.workspace-shell {
+  --study-ink: var(--workspace-ink);
+  --study-subtle: var(--workspace-muted);
+  --study-gold: var(--workspace-accent);
+  --study-edge: var(--workspace-line);
+  --study-divider: var(--workspace-line);
+  --workspace-ground: #efece0;
+  --workspace-image: url("./assets/mandir-courtyard-sunset.webp");
+  --workspace-scrim: linear-gradient(180deg, #fcf0e4bb, #f7e8d38c 80px, #f8eddf54 330px, #efece074);
+  position: relative;
+  isolation: isolate;
+  background: var(--workspace-ground);
+  padding-bottom: clamp(38px, 7vw, 90px);
+}
+
+.workspace-shell::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: min(100%, max(100svh, 760px));
+  background: var(--workspace-scrim), var(--workspace-image) center top / cover no-repeat;
+  mask-image: linear-gradient(#000 0 72%, transparent 100%);
+  pointer-events: none;
+  content: "";
+}
+
+body.dark .study-shell.workspace-shell {
+  --study-ink: var(--workspace-ink);
+  --study-subtle: var(--workspace-muted);
+  --study-gold: var(--workspace-accent);
+  --study-edge: var(--workspace-line);
+  --study-divider: var(--workspace-line);
+  --workspace-ground: #171723;
+  --workspace-image: url("./assets/temple-library-night.webp");
+  --workspace-scrim: linear-gradient(180deg, #1516246e, #17172354 300px, #1717238a);
+}
+
+.workspace-shell .main-area {
+  max-width: 1220px;
+  margin-inline: auto;
+  padding-block-start: clamp(26px, 5.6vh, 62px);
+}
+
+.workspace-shell .topbar .theme-toggle,
+.workspace-shell .topnav .nav-link.active,
+.workspace-shell .topnav .nav-link:hover,
+.workspace-shell .topnav .level-pill:hover {
+  background: var(--workspace-soft);
+}
+
+.workspace-shell :is(.button-primary, .button-secondary, .back-link) {
+  min-height: 44px;
+  font: 650 14px/1.25 var(--sans);
+  letter-spacing: 0;
+}
+
+.workspace-shell :is(.button-primary, .button-secondary) {
+  padding: 10px 18px;
+  border-radius: 30px;
+  box-shadow: none;
+}
+
+.study-shell.workspace-shell .button-primary {
+  border: 1px solid transparent;
+  background: var(--workspace-accent);
+  color: var(--workspace-action-ink);
+}
+
+.workspace-shell .button-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--workspace-accent) 92%, var(--workspace-ink));
+}
+
+.workspace-shell .button-secondary {
+  border: 1px solid var(--workspace-line);
+  background: var(--workspace-panel);
+  color: var(--workspace-ink);
+}
+
+.workspace-shell .button-secondary:not(:disabled):hover {
+  border-color: var(--workspace-accent);
+}
+
+.workspace-shell .back-link {
+  color: var(--workspace-accent);
+}
+
+.workspace-shell .back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.workspace-shell :is(a, button, input, summary):focus-visible,
+.workspace-overlay :is(a, button):focus-visible {
+  outline: 2px solid var(--workspace-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 680px) {
+  .workspace-shell::before {
+    background-position: center top, 66% top;
+  }
+
+  .workspace-shell .main-area {
+    padding-block-start: 21px;
+  }
+}

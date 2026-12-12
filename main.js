@@ -77,19 +77,17 @@ const isValidQuestion=q=>q&&typeof q.id==='string'&&typeof q.examLevel==='string
 const questionBank = rawQuestionBank.filter(isValidQuestion);
 const savedQuestionTotal=Number(localStorage.getItem('satsang-question-total'))||20;
 const savedLevel=localStorage.getItem('satsang-level');
-const state = {level:savedLevel==='pragna'?'pragna-1':savedLevel,page:'welcome',book:null,paperId:null,source:'everything',difficulty:'medium',questionTotal:Math.min(20,Math.max(6,savedQuestionTotal)),timed:false,quiz:[],answers:{},bookmarks:[],current:0,filter:'all',dark:localStorage.getItem('satsang-dark')==='true',drawer:null,reviewSet:null,reviewed:[],quoteIndex:0};
+const state = {level:savedLevel==='pragna'?'pragna-1':savedLevel,page:'welcome',book:null,paperId:null,source:'everything',difficulty:'medium',questionTotal:Math.min(20,Math.max(6,savedQuestionTotal)),quiz:[],answers:{},bookmarks:[],current:0,filter:'all',dark:localStorage.getItem('satsang-dark')==='true',drawer:null,reviewSet:null,reviewed:[],quoteIndex:0};
 let quoteTimer;
 const $ = (s,root=document)=>root.querySelector(s);
 const currentLevel=()=>levels.find(x=>x.id===state.level)||levels[0];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const brandMark=()=>'<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="25" height="25" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M11 8v13a7 7 0 0 0 14 0V8" stroke="#d97706" stroke-width="3.5"/><circle cx="18" cy="21" r="3.2" fill="#c62828"/></svg></span>';
 const levelMatch=(value,bookTitle='')=>{const v=String(value||'').toLowerCase().replace(/^satsang\s+/,'');const l=currentLevel();return [l.id,l.short,l.name,l.name.replace(/^Satsang /,'')].some(x=>v===x.toLowerCase())||(l.pragnaNumber!==undefined&&(new RegExp(`^pragna[- ]?${l.pragnaNumber}$`).test(v)||(v==='pragna'&&l.books.includes(bookTitle))));};
 const levelQuestions=()=>questionBank.filter(q=>levelMatch(q.examLevel,q.bookTitle));
 const scopeQuestions=()=>levelQuestions().filter(q=>state.source==='everything'||(state.source==='textbooks'&&q.sourceType==='textbook')||(state.source==='pre_test'&&q.sourceType==='pre_test')||(state.source==='past_exam'&&q.sourceType==='past_exam')||(state.source==='book'&&q.bookTitle===state.book));
 const questionCount=({source,book}={})=>levelQuestions().filter(q=>(!source||source==='everything'||(source==='textbooks'&&q.sourceType==='textbook')||(source==='book'?true:q.sourceType===source))&&(!book||q.bookTitle===book)).length;
-const paperSessions=type=>[...new Set(levelQuestions().filter(q=>q.sourceType===type&&q.sourcePaper).map(q=>q.sourcePaper))];
 const levelPapers=()=>examPapers.filter(p=>p.level===currentLevel().id);
-const sourceBadge=q=>q.sourceType==='textbook'?`📖 ${esc(q.bookTitle)}${q.chapterNumber!==undefined?` • Ch. ${esc(q.chapterNumber)}`:''}`:q.sourceType==='pre_test'?`📝 Pre-Test Paper (${esc(q.sourcePaper||'Session unavailable')}) • ${esc(q.bookTitle)}`:`🏛️ Past Exam (${esc(q.sourcePaper||'Session unavailable')}) • ${esc(q.bookTitle)}`;
+const sourceBadge=q=>q.sourceType==='textbook'?`${esc(q.bookTitle)}${q.chapterNumber!==undefined?` • Ch. ${esc(q.chapterNumber)}`:''}`:q.sourceType==='pre_test'?`Pre-test paper (${esc(q.sourcePaper||'Session unavailable')}) • ${esc(q.bookTitle)}`:`Past exam (${esc(q.sourcePaper||'Session unavailable')}) • ${esc(q.bookTitle)}`;
 const shuffle=list=>{const shuffled=[...list];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}return shuffled};
 function shuffleQuestionOptions(questions){
   const correctPositions=[];
@@ -193,27 +191,28 @@ function welcome() {
 function layout() {
   const isDashboard = state.page === 'home';
   const isLibrary = state.page === 'library';
-  const usesStudyShell = isDashboard || isLibrary;
   const gamesActive = ['games', 'arcade', 'game', 'game-setup', 'game-results'].includes(state.page);
-  return `<div class="shell${usesStudyShell ? ' study-shell' : ''}${isDashboard ? ' dashboard-shell' : isLibrary ? ' library-shell' : ''}">
+  const scene = isDashboard ? 'dashboard-shell' : isLibrary ? 'library-shell'
+    : `workspace-shell ${gamesActive ? 'workspace-games' : 'workspace-study'}`;
+  return `<div class="shell study-shell ${scene}"${state.drawer || state.modal ? ' inert' : ''}>
     <header class="topbar">
       <a class="brand" href="./index.html" aria-label="Satsang Study">
-        ${usesStudyShell ? welcomeIcon('tilak', 'study-brand-mark') : brandMark()}
+        ${welcomeIcon('tilak', 'study-brand-mark')}
         <span>Satsang<span class="brand-light">Study</span></span>
       </a>
       <nav class="topnav" aria-label="Study navigation">
-        <button type="button" data-action="home" class="nav-link ${usesStudyShell ? 'active' : ''}" aria-label="Home"${isDashboard ? ' aria-current="page"' : ''}>
-          ${usesStudyShell ? welcomeIcon('home', 'study-home-icon') : '<span aria-hidden="true">⌂</span>'} Home
+        <button type="button" data-action="home" class="nav-link ${gamesActive ? '' : 'active'}" aria-label="Home"${isDashboard ? ' aria-current="page"' : ''}>
+          ${welcomeIcon('home', 'study-home-icon')} Home
         </button>
-        <button type="button" data-page="games" class="nav-link games-tab ${gamesActive ? 'active' : ''}">Games</button>
-        <button type="button" class="level-pill" data-action="levels">${currentLevel().name}<span aria-hidden="true">⌄</span></button>
+        <button type="button" data-page="games" class="nav-link games-tab ${gamesActive ? 'active' : ''}"${state.page === 'games' ? ' aria-current="page"' : ''}>Games</button>
+        <button type="button" class="level-pill" data-action="levels" aria-haspopup="dialog">${currentLevel().name}<span aria-hidden="true">⌄</span></button>
       </nav>
       <button type="button" class="theme-toggle" data-action="theme" aria-label="Toggle dark mode" aria-pressed="${state.dark}">
-        ${usesStudyShell ? welcomeIcon(state.dark ? 'sun' : 'moon', 'study-theme-icon') : (state.dark ? '☼' : '☾')}
+        ${welcomeIcon(state.dark ? 'sun' : 'moon', 'study-theme-icon')}
       </button>
     </header>
     <main class="main-area" tabindex="-1">${isDashboard ? dashboard() : state.page==='library'?library():state.page==='reader'?reader():state.page==='paper-reader'?paperReader():state.page==='config'?config():state.page==='quiz'?quiz():state.page==='results'?results():state.page==='games'?gamesPage():state.page==='arcade'?arcadePage():state.page==='game-setup'?ravanGameSetup():state.page==='game'?ravanGamePlay():state.page==='game-results'?ravanGameResults():review()}</main>
-    ${usesStudyShell ? '' : `<footer class="site-footer"><span>Made for a steady, thoughtful study practice.</span><a href="${MATERIALS}" target="_blank" rel="noreferrer">BAPS official materials ↗</a></footer>`}
+    ${isDashboard || isLibrary ? '' : `<footer class="site-footer"><a href="${MATERIALS}" target="_blank" rel="noreferrer">BAPS official materials ↗</a></footer>`}
   </div>${state.drawer ? drawer() : ''}${state.modal ? levelModal() : ''}`;
 }
 
@@ -355,49 +354,286 @@ function library() {
     </ul>
   </div>`;
 }
-function pdfViewer(url,title){return `<iframe class="pdf-frame" title="${esc(title)} PDF reader" src="${url}#toolbar=1&navpanes=0&view=FitH" loading="eager" allow="fullscreen"></iframe>`}
-function reader(){const b=state.book||currentLevel().books[0],url=pdfUrl(b);return `<div class="reader-head"><button class="back-link" data-page="library">← &nbsp;Library</button><span class="reader-label">${currentLevel().name.toUpperCase()} &nbsp;·&nbsp; OFFICIAL TEXT</span></div><div class="reader-layout"><aside class="chapter-sidebar"><span class="eyebrow">IN THIS BOOK</span><h3>${esc(b)}</h3><div class="chapter-placeholder"><span class="chapter-number">PDF</span><p>Read the official book here. Use the PDF controls to navigate pages and chapters.</p></div><span class="embedded-label">READING IN APP</span></aside><section class="reader-page"><div class="reader-toolbar"><span>OFFICIAL BAPS TEXT · PDF READER</span><a class="reader-status" href="${url}" target="_blank" rel="noreferrer">Open original PDF ↗</a></div>${url?pdfViewer(url,b):`<div class="pdf-unavailable"><span>◈</span><strong>PDF link not available</strong><p>This title does not have a direct PDF link yet.</p></div>`}<div class="reader-bottom"><span>✧ &nbsp;Your reading progress is yours to set.</span><button data-page="config" data-book="${esc(b)}">Test me on this book <b>→</b></button></div></section></div>`}
-function paperReader(){const paper=examPapers.find(p=>p.id===state.paperId);return `<div class="reader-head"><button class="back-link" data-page="config">← &nbsp;Practice sources</button><span class="reader-label">${currentLevel().name.toUpperCase()} &nbsp;·&nbsp; OFFICIAL PAPER</span></div><section class="paper-reader"><div class="reader-toolbar"><span>${esc(paper?.title||'Official exam paper')}</span><a class="reader-status" href="${paper?.url||'#'}" target="_blank" rel="noreferrer">Open original PDF ↗</a></div>${paper?pdfViewer(paper.url,paper.title):'<p>Paper unavailable.</p>'}<p class="paper-reader-note">Official BAPS PDF · displayed in the in-app viewer</p></section>`}
-function sourceOption(id,title,description,icon,tag='',book=''){const count=id==='book'?questionCount({source:'textbooks',book}):questionCount({source:id});const selected=id==='book'?state.source==='book'&&state.book===book:state.source===id;return `<button class="source-option ${selected?'selected':''}" data-source="${id}" ${book?`data-book="${esc(book)}"`:''}><span class="scope-icon">${icon}</span><span class="source-option-copy"><strong>${title}</strong><small>${description}</small>${tag?`<em>${tag}</em>`:''}</span><span class="source-count"><b>${count}</b><small>questions</small></span><span class="scope-check">${selected?'✓':''}</span></button>`}
-function paperOption(type,title,icon){const sessions=paperSessions(type),papers=levelPapers().filter(p=>p.type===type),count=questionCount({source:type}),subtitle=sessions.length?sessions.join(' · '):`${papers.length} official PDF${papers.length===1?'':'s'} available · ${count} verified MCQs`;return `<div class="paper-source"><div class="paper-source-choice">${sourceOption(type,title,subtitle,icon,`${papers.length} paper PDFs`)}</div><div class="paper-links">${papers.map(p=>`<button class="paper-link" data-paper="${p.id}"><span>PDF</span><span>${esc(p.title)}</span><b>Read in app ↗</b></button>`).join('')}</div></div>`}
+function pdfViewer(url, title) {
+  return `<iframe class="pdf-frame" title="${esc(title)} PDF reader" src="${esc(url)}#toolbar=1&navpanes=0&view=FitH" loading="eager" allow="fullscreen"></iframe>`;
+}
+
+function reader() {
+  const book = state.book || currentLevel().books[0];
+  const url = pdfUrl(book);
+  return `<div class="reader-head">
+    <button type="button" class="back-link" data-page="library">← Library</button>
+    <span class="reader-label">${esc(currentLevel().name)}</span>
+  </div>
+  <h1 class="reader-heading">${esc(book)}</h1>
+  <div class="reader-layout">
+    <aside class="chapter-sidebar" aria-label="Reading tools">
+      <h2>Reading tools</h2>
+      <p>Use the PDF controls to move between pages or look up a chapter.</p>
+      <div class="reader-bottom"><button type="button" class="button-primary" data-page="config" data-book="${esc(book)}">Test me on this book →</button></div>
+    </aside>
+    <section class="reader-page" aria-label="Book PDF">
+      <div class="reader-toolbar"><span>Official BAPS text</span>${url ? `<a class="reader-status" href="${esc(url)}" target="_blank" rel="noreferrer">Open original PDF ↗</a>` : ''}</div>
+      ${url ? pdfViewer(url, book) : '<div class="pdf-unavailable"><p>PDF link unavailable.</p></div>'}
+    </section>
+  </div>`;
+}
+
+function paperReader() {
+  const paper = examPapers.find(item => item.id === state.paperId);
+  return `<div class="reader-head">
+    <button type="button" class="back-link" data-page="config">← Practice sources</button>
+    <span class="reader-label">${esc(currentLevel().name)}</span>
+  </div>
+  <h1 class="reader-heading">${esc(paper?.title || 'Official exam paper')}</h1>
+  <section class="paper-reader" aria-label="Exam paper PDF">
+    <div class="reader-toolbar"><span>Official BAPS exam paper</span>${paper ? `<a class="reader-status" href="${esc(paper.url)}" target="_blank" rel="noreferrer">Open original PDF ↗</a>` : ''}</div>
+    ${paper ? pdfViewer(paper.url, paper.title) : '<div class="pdf-unavailable"><p>Exam paper unavailable.</p></div>'}
+  </section>`;
+}
+
 function config() {
+  const level = currentLevel();
   const available = scopeQuestions().length;
-  const paceAvailable = scopeQuestions().filter(q => q.difficulty === state.difficulty).length;
-  const books = currentLevel().books.map((book, index) => {
-    const count = questionCount({source: 'book', book});
-    const selected = state.source === 'book' && state.book === book;
-    return `<button class="book-scope-card ${selected ? 'selected' : ''}" data-source="book" data-book="${esc(book)}"><span class="book-scope-icon">${['✧','◈','❋','✦','ॐ'][index % 5]}</span><span class="book-scope-copy"><strong>${esc(book)}</strong><small>${count} ${count === 1 ? 'question' : 'questions'}</small></span><span class="scope-check">${selected ? '✓' : '○'}</span></button>`;
+  const paceAvailable = scopeQuestions().filter(question => question.difficulty === state.difficulty).length;
+  const selected = (source, book) => state.source === source && (source !== 'book' || state.book === book);
+  const questionTotal = count => `${count} ${count === 1 ? 'question' : 'questions'}`;
+  const check = isSelected => `<span class="scope-check" aria-hidden="true">${isSelected ? '✓' : '○'}</span>`;
+
+  const books = level.books.map(book => {
+    const count = questionCount({ source: 'book', book });
+    const isSelected = selected('book', book);
+    return `<button type="button" class="book-scope-card ${isSelected ? 'selected' : ''}" data-source="book" data-book="${esc(book)}" aria-pressed="${isSelected}">
+      <span class="book-scope-copy"><strong>${esc(book)}</strong><small>${questionTotal(count)}</small></span>${check(isSelected)}
+    </button>`;
   }).join('');
-  const difficultyOptions = [
-    ['easy', 'Easy', 'Build a strong foundation', '◌'],
-    ['medium', 'Medium', 'Go a little deeper', '◉'],
-    ['hard', 'Hard', 'Stretch your understanding', '✴']
-  ].map(([id, name, description, icon]) => `<button class="difficulty-card ${state.difficulty === id ? 'selected' : ''}" data-difficulty="${id}"><span class="difficulty-icon">${icon}</span><strong>${name}</strong><small>${description}</small><span class="radio-dot">${state.difficulty === id ? '●' : '○'}</span></button>`).join('');
-  const master = `<button type="button" class="featured-source ${state.source === 'everything' ? 'selected' : ''}" data-source="everything"><span class="featured-source-main"><span class="source-icon-large">✳</span><span><b>Everything</b><small>One unified pool across available textbook questions, official Pre-Tests, and Past Exams for this level.</small><em>Textbooks + Pre-Tests + Past Exams</em></span><span class="scope-check">${state.source === 'everything' ? '✓' : '○'}</span></span><span class="featured-source-meta"><span>${questionCount({source: 'everything'})} questions available</span><span>Comprehensive master question bank</span></span></button>`;
-  const paperCard = (type, title, icon, description) => {
-    const papers = levelPapers().filter(p => p.type === type);
-    const count = questionCount({source: type});
-    const selected = state.source === type;
-    return `<section class="source-card ${selected ? 'selected' : ''}"><button type="button" class="source-card-choice ${selected ? 'selected' : ''}" data-source="${type}"><span class="source-card-icon">${icon}</span><span class="source-card-copy"><strong>${title}</strong><small>${description}</small><em>${papers.length} official PDF${papers.length === 1 ? '' : 's'} · ${count} questions</em></span><span class="scope-check">${selected ? '✓' : '○'}</span></button>${papers.length ? `<details class="source-papers"><summary>View available papers</summary><div class="paper-links">${papers.map(p => `<button class="paper-link" data-paper="${p.id}"><span>PDF</span><span>${esc(p.title)}</span><b>Read in app ↗</b></button>`).join('')}</div></details>` : ''}</section>`;
-  };
-  return `<div class="config-wrap practice-config"><button class="back-link" data-action="home">← &nbsp;Dashboard</button><div class="config-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> PRACTICE SETUP &nbsp;·&nbsp; STEP 1 OF 2</div><h1>Make it <em>your practice.</em></h1><p class="muted">Pick a question source, then set a pace that works for you.</p></div>
-    <div class="setup-master">${master}</div>
-    <div class="setup-source-grid"><button type="button" class="source-card-choice ${state.source === 'textbooks' ? 'selected' : ''}" data-source="textbooks"><span class="source-card-icon">📚</span><span class="source-card-copy"><strong>All Textbooks Only</strong><small>Practice across every syllabus book.</small><em>${questionCount({source: 'textbooks'})} questions · excludes papers</em></span><span class="scope-check">${state.source === 'textbooks' ? '✓' : '○'}</span></button>${paperCard('pre_test', 'Pre-Test Papers Only', '📝', 'Official practice papers.')}${paperCard('past_exam', 'Past Exam Papers Only', '🏛️', 'Released final exam papers.')}</div>
-    <div class="setup-divider"><span>OR CHOOSE A BOOK</span></div>
-    <section class="setup-books"><div class="setup-section-heading"><div><span class="eyebrow">YOUR SYLLABUS</span><h2>Practice by book</h2></div><span>${currentLevel().books.length} ${currentLevel().books.length === 1 ? 'book' : 'books'}</span></div><div class="book-scope-grid">${books}</div></section>
-    <div class="config-section pace-section"><div class="config-section-heading"><span class="step-num">✳</span><div><h2>Choose your pace</h2><p>Pick a challenge and decide how many questions to take on.</p></div></div><div class="difficulty-grid">${difficultyOptions}</div><div class="question-count-control"><div class="question-count-heading"><label for="question-count-slider">Questions in this session</label><output id="question-count-output" for="question-count-slider">${state.questionTotal}</output></div><input id="question-count-slider" type="range" min="6" max="20" step="1" value="${state.questionTotal}" aria-label="Number of questions" data-question-count><div class="question-count-scale"><span>6 · Quick practice</span><span>20 · Full session</span></div><p class="question-count-note">${paceAvailable} ${state.difficulty} ${paceAvailable === 1 ? 'question matches' : 'questions match'} this source (${available} total). If needed, the session fills from other difficulty tiers.</p></div><button class="timer-toggle ${state.timed ? 'on' : ''}" data-action="timer"><span class="timer-icon">◷</span><span><strong>Exam timer</strong><small>Practice with a 15-minute timer</small></span><span class="switch"><i></i></span></button></div>
-    <div class="config-bottom"><span>${available ? `✧ &nbsp;${available} verified questions in this source` : 'ⓘ &nbsp;Official PDFs are available above; verified MCQs are still being prepared.'}</span><button class="button-primary start-button" data-action="start" ${available?'':'disabled title="No verified MCQs in this source yet."'}>${available ? 'Start practice' : 'No questions yet'} <b>→</b></button></div></div>`;
+
+  const difficulties = ['easy', 'medium', 'hard'].map(id => {
+    const isSelected = state.difficulty === id;
+    const name = id[0].toUpperCase() + id.slice(1);
+    return `<button type="button" class="difficulty-card ${isSelected ? 'selected' : ''}" data-difficulty="${id}" aria-pressed="${isSelected}">
+      <strong>${name}</strong>${check(isSelected)}
+    </button>`;
+  }).join('');
+
+  function sourceButton(source, title, count, className, description = '') {
+    const isSelected = selected(source);
+    return `<button type="button" class="${className} ${isSelected ? 'selected' : ''}" data-source="${source}" aria-pressed="${isSelected}">
+      <span class="source-card-copy"><strong>${title}</strong>${description ? `<small>${description}</small>` : ''}<small>${questionTotal(count)}</small></span>${check(isSelected)}
+    </button>`;
+  }
+
+  function paperCard(type, title) {
+    const papers = levelPapers().filter(paper => paper.type === type);
+    return `<section class="source-card ${selected(type) ? 'selected' : ''}">
+      ${sourceButton(type, title, questionCount({ source: type }), 'source-card-choice')}
+      ${papers.length ? `<details class="source-papers" data-paper-list="${type}">
+        <summary>${papers.length} official PDF${papers.length === 1 ? '' : 's'}</summary>
+        <div class="paper-links">${papers.map(paper => `<button type="button" class="paper-link" data-paper="${esc(paper.id)}">
+          <span>${esc(paper.title)}</span><span aria-hidden="true">↗</span>
+        </button>`).join('')}</div></details>` : ''}
+    </section>`;
+  }
+
+  return `<div class="config-wrap practice-config">
+    <button type="button" class="back-link" data-action="home">← Dashboard</button>
+    <div class="config-intro"><h1>Practice setup</h1></div>
+    <section class="setup-sources" aria-labelledby="practice-sources-heading">
+      <h2 id="practice-sources-heading">Question source</h2>
+      <div class="setup-master">${sourceButton('everything', 'All sources', questionCount({ source: 'everything' }), 'featured-source', 'Textbooks, pre-tests and past exams')}</div>
+      <div class="setup-source-grid">
+        ${sourceButton('textbooks', 'Textbooks only', questionCount({ source: 'textbooks' }), 'source-card-choice')}
+        ${paperCard('pre_test', 'Pre-test papers')}${paperCard('past_exam', 'Past exam papers')}
+      </div>
+    </section>
+    <section class="setup-books" aria-labelledby="practice-books-heading">
+      <h2 id="practice-books-heading">Practice by book</h2>
+      <div class="book-scope-grid">${books}</div>
+    </section>
+    <section class="config-section pace-section" aria-labelledby="practice-difficulty-heading">
+      <h2 id="practice-difficulty-heading">Difficulty</h2>
+      <div class="difficulty-grid">${difficulties}</div>
+      <div class="question-count-control">
+        <div class="question-count-heading">
+          <label for="question-count-slider">Questions in this session</label>
+          <output id="question-count-output" for="question-count-slider">${state.questionTotal}</output>
+        </div>
+        <input id="question-count-slider" type="range" min="6" max="20" step="1" value="${state.questionTotal}" data-question-count>
+        <div class="question-count-scale"><span>6</span><span>20</span></div>
+        ${available ? `<p class="question-count-note">${questionTotal(paceAvailable)} at this difficulty. Other difficulties fill any gaps.</p>` : ''}
+      </div>
+    </section>
+    <div class="config-bottom">
+      <span>${available ? `${questionTotal(available)} available in this source` : 'No verified practice questions in this source yet.'}</span>
+      <button type="button" class="button-primary start-button" data-action="start" ${available ? '' : 'disabled'}>Start practice →</button>
+    </div>
+  </div>`;
 }
-function quiz(){if(!state.quiz.length)return `<div class="empty-quiz"><button class="back-link" data-page="config">← &nbsp;Back to setup</button><div class="empty-illustration">✧</div><div class="eyebrow">YOUR PRACTICE SESSION</div><h1>Your questions deserve <em>good sources.</em></h1><p>There are no verified questions for this source yet. Add official question records to <strong>question-bank.js</strong>; the source cards and question counts update automatically.</p><div class="empty-actions"><button class="button-primary" data-page="reader" data-book="${esc(state.book&&state.book!=='all'?state.book:currentLevel().books[0])}">Read selected book in app ↗</button><button class="button-secondary" data-page="config">Choose another source</button></div><div class="source-request"><span>ⓘ</span><span>Pre-Test and Past Exam cards show zero until official papers have been added and questions verified.</span></div></div>`;const q=state.quiz[state.current],selected=state.answers[q.id];return `<div class="quiz-wrap"><div class="quiz-top"><button class="back-link" data-action="quitQuiz">× &nbsp;Exit practice</button><span>QUESTION ${state.current+1} OF ${state.quiz.length}</span></div><div class="quiz-progress"><i style="width:${((state.current+1)/state.quiz.length)*100}%"></i></div><div class="quiz-source">${sourceBadge(q)}</div><section class="quiz-card"><div class="eyebrow">${esc(q.difficulty||'practice').toUpperCase()} PRACTICE</div><h1>${esc(q.questionText)}</h1><div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option ${selected===i?'picked':''}" data-answer="${i}"><span>${String.fromCharCode(65+i)}</span>${esc(o)}</button>`).join('')}</div><div class="quiz-controls"><button class="button-secondary" data-action="previous" ${state.current===0?'disabled':''}>← Previous</button><button class="bookmark-button ${state.bookmarks.includes(q.id)?'saved':''}" data-action="bookmark">${state.bookmarks.includes(q.id)?'▣ Saved':'♧ Flag for review'}</button>${state.current<state.quiz.length-1?`<button class="button-primary" data-action="next">Next →</button>`:`<button class="button-primary" data-action="submitQuiz">Finish practice</button>`}</div></section></div>`}
-function results(){const correct=state.quiz.filter(q=>state.answers[q.id]===q.correctOptionIndex).length,missed=state.quiz.length-correct,pct=state.quiz.length?Math.round(correct/state.quiz.length*100):0;return `<div class="results-wrap"><div class="eyebrow">PRACTICE COMPLETE</div><h1>Every session is <em>progress.</em></h1><div class="result-hero"><div class="score-ring" style="--score:${pct}%"><div><strong>${pct}%</strong><small>YOUR SCORE</small></div></div><div class="result-stats"><span><b>${correct}/${state.quiz.length}</b> Correct</span><span><b>${missed}</b> To review</span><span><b>${state.quiz.length}</b> Questions</span></div></div><div class="results-actions"><button class="button-secondary" data-action="home">Return home</button><button class="button-primary" data-action="reviewAll">Review your answers →</button>${missed?`<button class="button-secondary" data-action="reviewMissed">Retake missed</button>`:''}</div>${bookBreakdown()}</div>`}
-function bookBreakdown(){const grouped={};state.quiz.forEach(q=>{const key=q.bookTitle||'Other';grouped[key]??={total:0,correct:0};grouped[key].total++;if(state.answers[q.id]===q.correctOptionIndex)grouped[key].correct++});return `<section class="book-breakdown"><h2>By book</h2>${Object.entries(grouped).map(([book,s])=>`<div class="breakdown-row"><span>${esc(book)}</span><div class="progress-track"><i style="width:${Math.round(s.correct/s.total*100)}%"></i></div><b>${s.correct}/${s.total}</b></div>`).join('')}</section>`}
-function review(){const all=state.reviewSet||state.quiz,list=all.filter(q=>state.filter==='incorrect'?state.answers[q.id]!==q.correctOptionIndex:state.filter==='correct'?state.answers[q.id]===q.correctOptionIndex:true);if(!all.length)return `<div class="empty-quiz"><button class="back-link" data-action="home">← &nbsp;Dashboard</button><div class="empty-illustration">♧</div><h1>A thoughtful second look</h1><p>Complete a practice session to see answer explanations and source references here.</p><button class="button-primary" data-page="config">Set up a practice →</button></div>`;return `<div class="review-wrap"><button class="back-link" data-page="results">← &nbsp;Results</button><div class="eyebrow">ANSWER REVIEW</div><h1>Learn from <em>every answer.</em></h1><div class="review-filters"><button class="${state.filter==='all'?'active':''}" data-filter="all">All (${all.length})</button><button class="${state.filter==='incorrect'?'active':''}" data-filter="incorrect">Incorrect (${all.filter(q=>state.answers[q.id]!==q.correctOptionIndex).length})</button><button class="${state.filter==='correct'?'active':''}" data-filter="correct">Correct (${all.filter(q=>state.answers[q.id]===q.correctOptionIndex).length})</button></div><div class="review-list">${list.map((q,i)=>{const answer=state.answers[q.id],correct=answer===q.correctOptionIndex,correctAnswer=q.options[q.correctOptionIndex];return `<article class="answer-card ${correct?'answer-correct':'answer-incorrect'}"><div class="answer-card-head"><span class="answer-number">QUESTION ${i+1}</span><span class="source-pill">${sourceBadge(q)}</span></div><h2>${esc(q.questionText)}</h2><div class="answer-options">${q.options.map((opt,n)=>`<div class="answer-option ${n===q.correctOptionIndex?'right-option':''} ${answer===n&&!correct?'wrong-option':''}"><span>${String.fromCharCode(65+n)}</span>${esc(opt)}${n===q.correctOptionIndex?'<b>✓</b>':answer===n?'<b>×</b>':''}</div>`).join('')}</div><section class="answer-explanation ${correct?'explanation-correct':'explanation-incorrect'}"><div class="explanation-label">${correct?'✓ Why your answer is correct':'↺ Learn from this answer'}</div>${!correct?`<p class="answer-contrast"><strong>You chose:</strong> ${esc(answer===undefined?'No option selected':q.options[answer])}<br><strong>Correct answer:</strong> ${esc(correctAnswer)}</p><p>Your choice does not match the cited answer for this incident. ${esc(q.answerExplanation||q.chapterSummary)}</p>`:`<p><strong>${esc(correctAnswer)}</strong> is supported by the source. ${esc(q.answerExplanation||q.chapterSummary)}</p>`}</section><div class="answer-foot"><span>${correct?'✓ Correct':'× Review this answer'}</span><button class="topic-button" data-review-topic="${esc(q.id)}">Explore topic &amp; source 📖</button></div></article>`}).join('')||'<p class="muted">No questions in this filter.</p>'}</div></div>`}
-function drawer(){
-  const q=state.drawer;if(!q)return '';
-  const isPaper=q.sourceType!=='textbook',answer=state.answers[q.id],correct=answer===q.correctOptionIndex;
-  return `<div class="drawer-scrim" data-action="closeDrawer"><aside class="review-drawer" data-drawer><button class="drawer-close" data-action="closeDrawer">×</button><div class="eyebrow">TOPIC DEEP DIVE</div><h2>${esc(q.chapterTitle||q.bookTitle)}</h2><span class="source-pill">${sourceBadge(q)}</span><p><strong>Source:</strong> ${esc(q.bookTitle)}${q.chapterNumber!==undefined?` · ${typeof q.chapterNumber==='number'?'Chapter':'Reference'} ${esc(q.chapterNumber)}`:''}</p><h3>What this question tests</h3><p>${esc(q.chapterSummary)}</p><section class="drawer-answer ${correct?'':'drawer-answer-wrong'}"><span>${correct?'✓ Your answer was right':'↺ Let’s correct the mix-up'}</span><p><strong>Your answer:</strong> ${esc(answer===undefined?'No option selected':q.options[answer])}</p><p><strong>Correct answer:</strong> ${esc(q.options[q.correctOptionIndex])}</p><h4>Why the correct answer fits</h4><p>${esc(q.answerExplanation||q.chapterSummary)} The cited source identifies <strong>${esc(q.options[q.correctOptionIndex])}</strong> for this question.</p>${!correct?`<p class="drawer-correction">Your selected option doesn’t match that source detail. Use the event or person named in the takeaway above to distinguish the correct choice.</p>`:''}</section><h3>${isPaper?'Official answer reference':'From the book'}</h3><blockquote>${esc(q.bookExcerpt)}</blockquote>${q.sourceUrl?`<a class="reader-status" href="${esc(q.sourceUrl)}" target="_blank" rel="noreferrer">Open official source ↗</a>`:''}<button class="button-primary" data-action="markReviewed">${state.reviewed.includes(q.id)?'Reviewed ✓':'Got it · Mark reviewed'}</button></aside></div>`
+
+function quiz() {
+  if (!state.quiz.length) {
+    const book = state.book && state.book !== 'all' ? state.book : currentLevel().books[0];
+    return `<section class="empty-quiz">
+      <h1>No practice questions available</h1>
+      <p>Choose another source to start a session.</p>
+      <div class="empty-actions">
+        <button type="button" class="button-primary" data-page="config">Choose another source</button>
+        <button type="button" class="button-secondary" data-page="reader" data-book="${esc(book)}">Read ${esc(book)} →</button>
+      </div>
+    </section>`;
+  }
+  const question = state.quiz[state.current];
+  const selected = state.answers[question.id];
+  const saved = state.bookmarks.includes(question.id);
+  const number = state.current + 1;
+  return `<div class="quiz-wrap">
+    <div class="quiz-top">
+      <button type="button" class="back-link" data-action="quitQuiz">← Exit practice</button>
+      <span>Question ${number} of ${state.quiz.length}</span>
+    </div>
+    <div class="quiz-progress" role="progressbar" aria-label="Practice questions" aria-valuemin="0" aria-valuemax="${state.quiz.length}" aria-valuenow="${number}">
+      <i style="width:${(number / state.quiz.length) * 100}%"></i>
+    </div>
+    <section class="quiz-card" aria-labelledby="practice-question-heading">
+      <div class="quiz-source">${sourceBadge(question)}</div>
+      <h1 id="practice-question-heading" tabindex="-1">${esc(question.questionText)}</h1>
+      <div class="quiz-options" role="group" aria-label="Answer choices">
+        ${question.options.map((option, index) => `<button type="button" class="quiz-option ${selected === index ? 'picked' : ''}" data-answer="${index}" aria-pressed="${selected === index}" aria-keyshortcuts="${index + 1}">
+          <span aria-hidden="true">${String.fromCharCode(65 + index)}</span>${esc(option)}
+        </button>`).join('')}
+      </div>
+      <div class="quiz-controls">
+        <button type="button" class="button-secondary" data-action="previous" ${state.current === 0 ? 'disabled' : ''}>← Previous</button>
+        <button type="button" class="button-secondary bookmark-button ${saved ? 'saved' : ''}" data-action="bookmark" aria-pressed="${saved}">${saved ? 'Flagged' : 'Flag for review'}</button>
+        ${number < state.quiz.length ? '<button type="button" class="button-primary" data-action="next">Next →</button>' : '<button type="button" class="button-primary" data-action="submitQuiz">Finish practice</button>'}
+      </div>
+    </section>
+  </div>`;
 }
-function levelModal(){return `<div class="modal-scrim" data-action="closeModal"><section class="level-modal"><button class="drawer-close" data-action="closeModal">×</button><div class="eyebrow">YOUR LEARNING SPACE</div><h2>Switch your exam level</h2><p>Your progress stays saved on this device.</p><div class="modal-levels">${levels.map(l=>`<button class="modal-level ${state.level===l.id?'selected':''}" data-level="${l.id}"><span>${l.icon}</span><strong>${l.name}</strong><span>${state.level===l.id?'✓':'→'}</span></button>`).join('')}</div></section></div>`}
+
+function results() {
+  const total = state.quiz.length;
+  const correct = state.quiz.filter(question => state.answers[question.id] === question.correctOptionIndex).length;
+  const missed = total - correct;
+  const percent = total ? Math.round(correct / total * 100) : 0;
+  return `<div class="results-wrap">
+    <h1>Practice results</h1>
+    <div class="result-hero">
+      <div class="score-ring" style="--score:${percent}%"><div><strong>${percent}%</strong><small>Score</small></div></div>
+      <div class="result-stats">
+        <span><b>${total}</b> questions</span>
+        <span><b>${correct}</b> correct</span>
+        <span><b>${missed}</b> to review</span>
+      </div>
+    </div>
+    <div class="results-actions">
+      <button type="button" class="button-primary" data-action="reviewAll">Review your answers →</button>
+      ${missed ? '<button type="button" class="button-secondary" data-action="reviewMissed">Retake missed</button>' : ''}
+      <button type="button" class="button-secondary" data-action="home">Dashboard</button>
+    </div>
+    ${bookBreakdown()}
+  </div>`;
+}
+
+function bookBreakdown() {
+  const grouped = {};
+  state.quiz.forEach(question => {
+    const key = question.bookTitle || 'Other';
+    grouped[key] ??= { total: 0, correct: 0 };
+    grouped[key].total++;
+    if (state.answers[question.id] === question.correctOptionIndex) grouped[key].correct++;
+  });
+  return `<section class="book-breakdown"><h2>By book</h2>
+    ${Object.entries(grouped).map(([book, score]) => `<div class="breakdown-row">
+      <span>${esc(book)}</span><div class="progress-track" aria-hidden="true"><i style="width:${Math.round(score.correct / score.total * 100)}%"></i></div><b>${score.correct}/${score.total}</b>
+    </div>`).join('')}
+  </section>`;
+}
+
+function review() {
+  const all = state.reviewSet || state.quiz;
+  const missed = all.filter(question => state.answers[question.id] !== question.correctOptionIndex);
+  const correct = all.filter(question => state.answers[question.id] === question.correctOptionIndex);
+  const filters = [['all', 'All', all], ['incorrect', 'Incorrect', missed], ['correct', 'Correct', correct]];
+  const list = filters.find(([filter]) => filter === state.filter)?.[2] || all;
+  if (!all.length) return `<section class="empty-quiz">
+    <h1>No questions to review</h1>
+    <p>Finish a practice session to review your answers.</p>
+    <div class="empty-actions">
+      <button type="button" class="button-primary" data-page="config">Start practice →</button>
+      <button type="button" class="button-secondary" data-action="home">Dashboard</button>
+    </div>
+  </section>`;
+
+  return `<div class="review-wrap">
+    ${state.reviewSet ? '<button type="button" class="back-link" data-action="home">← Dashboard</button>' : '<button type="button" class="back-link" data-page="results">← Results</button>'}
+    <h1>${state.reviewSet ? 'Quick review' : 'Review your answers'}</h1>
+    <div class="review-filters" role="group" aria-label="Filter by answer">
+      ${filters.map(([filter, name, questions]) => `<button type="button" class="${state.filter === filter ? 'active' : ''}" data-filter="${filter}" aria-pressed="${state.filter === filter}">${name} (${questions.length})</button>`).join('')}
+    </div>
+    <div class="review-list">${list.map(reviewCard).join('') || '<p class="review-empty">No questions in this filter.</p>'}</div>
+  </div>`;
+}
+
+function reviewCard(question) {
+  const answer = state.answers[question.id];
+  const correct = answer === question.correctOptionIndex;
+  return `<article class="answer-card ${correct ? 'answer-correct' : 'answer-incorrect'}">
+    <div class="answer-card-head">
+      <span class="answer-number">${correct ? 'Correct' : answer === undefined ? 'Skipped' : 'Incorrect'}</span>
+      <span class="source-pill">${sourceBadge(question)}</span>
+    </div>
+    <h2>${esc(question.questionText)}</h2>
+    <ul class="answer-options">${question.options.map((option, index) => {
+      const isCorrect = index === question.correctOptionIndex;
+      const isMistake = !isCorrect && answer === index;
+      return `<li class="answer-option ${isCorrect ? 'right-option' : ''} ${isMistake ? 'wrong-option' : ''}">
+        <span aria-hidden="true">${String.fromCharCode(65 + index)}</span>${esc(option)}
+        ${isCorrect ? '<b>Correct answer</b>' : isMistake ? '<b>Your answer</b>' : ''}
+      </li>`;
+    }).join('')}</ul>
+    <div class="answer-explanation"><p>${esc(question.answerExplanation || question.chapterSummary)}</p></div>
+    <div class="answer-foot"><button type="button" class="topic-button" data-review-topic="${esc(question.id)}" aria-haspopup="dialog">Explore topic and source →</button></div>
+  </article>`;
+}
+
+function drawer() {
+  const question = state.drawer;
+  if (!question) return '';
+  const answer = state.answers[question.id];
+  const isCorrect = answer === question.correctOptionIndex;
+  return `<div class="drawer-scrim workspace-overlay" data-action="closeDrawer">
+    <aside class="review-drawer" role="dialog" aria-modal="true" aria-labelledby="topic-heading" data-drawer>
+      <button type="button" class="drawer-close" data-action="closeDrawer" aria-label="Close topic">×</button>
+      <h2 id="topic-heading">${esc(question.chapterTitle || question.bookTitle)}</h2>
+      <span class="source-pill">${sourceBadge(question)}</span>
+      <p>${esc(question.chapterSummary)}</p>
+      <section class="drawer-answer ${isCorrect ? '' : 'drawer-answer-wrong'}" aria-label="Answers">
+        <p><strong>Your answer</strong><br>${esc(answer === undefined ? 'No option selected' : question.options[answer])}</p>
+        <p><strong>Correct answer</strong><br>${esc(question.options[question.correctOptionIndex])}</p>
+        ${question.answerExplanation && question.answerExplanation !== question.chapterSummary ? `<p>${esc(question.answerExplanation)}</p>` : ''}
+      </section>
+      <h3>${question.sourceType === 'textbook' ? 'From the book' : 'Official answer reference'}</h3>
+      <blockquote>${esc(question.bookExcerpt)}</blockquote>
+      <div class="drawer-actions">
+        ${question.sourceUrl ? `<a class="reader-status" href="${esc(question.sourceUrl)}" target="_blank" rel="noreferrer">Open official source ↗</a>` : ''}
+        <button type="button" class="button-primary" data-action="markReviewed">${state.reviewed.includes(question.id) ? 'Reviewed ✓' : 'Mark reviewed'}</button>
+      </div>
+    </aside>
+  </div>`;
+}
+
+function levelModal() {
+  return `<div class="modal-scrim workspace-overlay" data-action="closeModal">
+    <section class="level-modal" role="dialog" aria-modal="true" aria-labelledby="level-dialog-heading">
+      <button type="button" class="drawer-close" data-action="closeModal" aria-label="Close exam levels">×</button>
+      <h2 id="level-dialog-heading">Switch exam level</h2>
+      <div class="modal-levels">${levels.map(level => `<button type="button" class="modal-level ${state.level === level.id ? 'selected' : ''}" data-level="${level.id}" ${state.level === level.id ? 'aria-current="true"' : ''}>
+        <strong>${level.name}</strong><span aria-hidden="true">${state.level === level.id ? '✓' : '→'}</span>
+      </button>`).join('')}</div>
+    </section>
+  </div>`;
+}
 function finishQuiz() {
   const correct = state.quiz.filter(question => state.answers[question.id] === question.correctOptionIndex).length;
   const missed = state.quiz.filter(question => state.answers[question.id] !== question.correctOptionIndex);
@@ -413,8 +649,7 @@ function finishQuiz() {
   const answers = state.quiz.filter(question => Number.isInteger(state.answers[question.id]))
     .map(question => ({ questionId: question.id, correct: state.answers[question.id] === question.correctOptionIndex }));
   void studyProgress.record(level, answers).catch(() => { failedProgressWrites.add(level); });
-  state.page = 'results';
-  render();
+  openFocusedStudyPage('results');
 }
 function navigateStudyPage(control) {
   const from = state.page;
@@ -425,7 +660,7 @@ function navigateStudyPage(control) {
   }
   state.page = to;
   render();
-  if (to === 'library' || to === 'reader' || from === 'reader') {
+  if (['library', 'reader', 'config', 'results'].includes(to) || from === 'reader') {
     window.scrollTo(0, 0);
     if (to === 'library' && from === 'reader') {
       const bookButton = Array.from(document.querySelectorAll('[data-read]'))
@@ -439,7 +674,214 @@ function navigateStudyPage(control) {
   }
 }
 
-function bind(){document.querySelectorAll('[data-level]').forEach(el=>el.onclick=()=>{state.level=el.dataset.level;state.source='everything';state.book=null;state.paperId=null;localStorage.setItem('satsang-level',state.level);openDashboard()});document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>navigateStudyPage(el));document.querySelectorAll('[data-read]').forEach(el=>el.onclick=()=>{state.book=el.dataset.read;state.page='reader';render();window.scrollTo(0,0);$('.main-area').focus({preventScroll:true})});document.querySelectorAll('[data-paper]').forEach(el=>el.onclick=()=>{state.paperId=el.dataset.paper;state.page='paper-reader';render()});document.querySelectorAll('[data-source]').forEach(el=>el.onclick=()=>{state.source=el.dataset.source;if(el.dataset.book)state.book=el.dataset.book;render()});document.querySelectorAll('[data-filter]').forEach(el=>el.onclick=()=>{state.filter=el.dataset.filter;render()});document.querySelectorAll('[data-answer]').forEach(el=>el.onclick=()=>{const q=state.quiz[state.current];state.answers[q.id]=Number(el.dataset.answer);render()});document.querySelectorAll('[data-review-topic]').forEach(el=>el.onclick=()=>{state.reviewScroll=window.scrollY;state.drawer=(state.reviewSet||state.quiz).find(q=>q.id===el.dataset.reviewTopic);render();window.scrollTo(0,state.reviewScroll||0)});document.querySelectorAll('[data-difficulty]').forEach(el=>el.onclick=()=>{state.difficulty=el.dataset.difficulty;render()});document.querySelectorAll('[data-question-count]').forEach(el=>el.oninput=()=>{state.questionTotal=Number(el.value);localStorage.setItem('satsang-question-total',String(state.questionTotal));const output=$('#question-count-output');if(output)output.value=String(state.questionTotal)});document.querySelectorAll('[data-action]').forEach(el=>el.onclick=e=>{e.stopPropagation();const a=el.dataset.action;if(a==='home')openDashboard();if(a==='theme'){const restoreFocus=document.activeElement===el;state.dark=!state.dark;localStorage.setItem('satsang-dark',state.dark);render();if(restoreFocus)$('[data-action=theme]').focus({preventScroll:true})}if(a==='levels'){state.modal=true;render()}if(a==='timer'){state.timed=!state.timed;render()}if(a==='start'){state.quiz=selectPracticeQuestions();state.answers={};state.bookmarks=[];state.current=0;state.reviewSet=null;state.page='quiz';render()}if(a==='missed'){const saved=JSON.parse(localStorage.getItem('satsang-missed')||'[]');state.reviewSet=saved.map(x=>x.question||x);state.answers=Object.fromEntries(saved.map(x=>[(x.question||x).id,x.answer]));state.filter='incorrect';state.page='review';render()}if(a==='previous'){state.current=Math.max(0,state.current-1);render()}if(a==='next'){state.current=Math.min(state.quiz.length-1,state.current+1);render()}if(a==='bookmark'){const id=state.quiz[state.current].id;state.bookmarks=state.bookmarks.includes(id)?state.bookmarks.filter(x=>x!==id):[...state.bookmarks,id];render()}if(a==='submitQuiz')finishQuiz();if(a==='reviewAll'){state.reviewSet=null;state.filter='all';state.page='review';render()}if(a==='reviewMissed'){const missed=state.quiz.filter(q=>state.answers[q.id]!==q.correctOptionIndex);state.quiz=missed;state.answers={};state.current=0;state.page='quiz';render()}if(a==='quitQuiz'){state.page='config';render()}if(a==='markReviewed'){const id=state.drawer.id;if(!state.reviewed.includes(id))state.reviewed.push(id);state.drawer=null;render();window.scrollTo(0,state.reviewScroll||0)}if(a==='closeModal'){state.modal=false;render()}if(a==='closeDrawer'){state.drawer=null;render();window.scrollTo(0,state.reviewScroll||0)}});document.onkeydown=e=>{if(state.page!=='quiz'||!state.quiz.length)return;const key=e.key.toLowerCase();if(['1','2','3','4'].includes(key)){state.answers[state.quiz[state.current].id]=Number(key)-1;render()}else if(key==='arrowleft'){state.current=Math.max(0,state.current-1);render()}else if(key==='arrowright'){state.current=Math.min(state.quiz.length-1,state.current+1);render()}};}
+function openFocusedStudyPage(page) {
+  state.page = page;
+  render();
+  window.scrollTo(0, 0);
+  $('.main-area').focus({ preventScroll: true });
+}
+
+function pickPracticeAnswer(index) {
+  const question = state.quiz[state.current];
+  state.answers[question.id] = index;
+  render();
+  $(`[data-answer="${index}"]`).focus({ preventScroll: true });
+}
+
+function movePracticeQuestion(direction) {
+  const index = Math.min(state.quiz.length - 1, Math.max(0, state.current + direction));
+  if (index === state.current) return;
+  state.current = index;
+  render();
+  window.scrollTo(0, 0);
+  $('.quiz-card h1').focus({ preventScroll: true });
+}
+
+function closeStudyOverlay() {
+  if (state.modal) {
+    state.modal = false;
+    render();
+    $('[data-action="levels"]').focus({ preventScroll: true });
+    return;
+  }
+  if (!state.drawer) return;
+  const questionId = state.drawer.id;
+  state.drawer = null;
+  render();
+  window.scrollTo(0, state.reviewScroll || 0);
+  const opener = [...document.querySelectorAll('[data-review-topic]')]
+    .find(button => button.dataset.reviewTopic === questionId);
+  opener?.focus({ preventScroll: true });
+}
+
+const studyActions = {
+  home: openDashboard,
+  theme(control) {
+    const restoreFocus = document.activeElement === control;
+    state.dark = !state.dark;
+    localStorage.setItem('satsang-dark', state.dark);
+    render();
+    if (restoreFocus) $('[data-action="theme"]').focus({ preventScroll: true });
+  },
+  levels() {
+    state.modal = true;
+    render();
+    $('.level-modal .drawer-close').focus({ preventScroll: true });
+  },
+  start() {
+    state.quiz = selectPracticeQuestions();
+    state.answers = {};
+    state.bookmarks = [];
+    state.current = 0;
+    state.reviewSet = null;
+    openFocusedStudyPage('quiz');
+  },
+  missed() {
+    const saved = JSON.parse(localStorage.getItem('satsang-missed') || '[]');
+    state.reviewSet = saved.map(item => item.question || item);
+    state.answers = Object.fromEntries(saved.map(item => [(item.question || item).id, item.answer]));
+    state.filter = 'incorrect';
+    openFocusedStudyPage('review');
+  },
+  previous: () => movePracticeQuestion(-1),
+  next: () => movePracticeQuestion(1),
+  bookmark() {
+    const id = state.quiz[state.current].id;
+    state.bookmarks = state.bookmarks.includes(id) ? state.bookmarks.filter(bookmark => bookmark !== id)
+      : [...state.bookmarks, id];
+    render();
+    $('.bookmark-button').focus({ preventScroll: true });
+  },
+  submitQuiz: finishQuiz,
+  reviewAll() {
+    state.reviewSet = null;
+    state.filter = 'all';
+    openFocusedStudyPage('review');
+  },
+  reviewMissed() {
+    state.quiz = state.quiz.filter(question => state.answers[question.id] !== question.correctOptionIndex);
+    state.answers = {};
+    state.current = 0;
+    openFocusedStudyPage('quiz');
+  },
+  quitQuiz: () => openFocusedStudyPage('config'),
+  markReviewed() {
+    const id = state.drawer.id;
+    if (!state.reviewed.includes(id)) state.reviewed.push(id);
+    closeStudyOverlay();
+  },
+  closeModal: closeStudyOverlay,
+  closeDrawer: closeStudyOverlay
+};
+
+function bind() {
+  for (const control of document.querySelectorAll('[data-level]')) {
+    control.onclick = () => {
+      state.level = control.dataset.level;
+      state.source = 'everything';
+      state.book = null;
+      state.paperId = null;
+      localStorage.setItem('satsang-level', state.level);
+      openDashboard();
+    };
+  }
+  for (const control of document.querySelectorAll('[data-page]')) {
+    control.onclick = () => navigateStudyPage(control);
+  }
+  for (const control of document.querySelectorAll('[data-read]')) {
+    control.onclick = () => {
+      state.book = control.dataset.read;
+      openFocusedStudyPage('reader');
+    };
+  }
+  for (const control of document.querySelectorAll('[data-paper]')) {
+    control.onclick = () => {
+      state.paperId = control.dataset.paper;
+      openFocusedStudyPage('paper-reader');
+    };
+  }
+  for (const control of document.querySelectorAll('[data-source]')) {
+    control.onclick = () => {
+      const open = [...document.querySelectorAll('[data-paper-list][open]')].map(details => details.dataset.paperList);
+      state.source = control.dataset.source;
+      if (control.dataset.book) state.book = control.dataset.book;
+      render();
+      for (const type of open) $(`[data-paper-list="${type}"]`).open = true;
+      [...document.querySelectorAll('[data-source]')].find(button =>
+        button.dataset.source === control.dataset.source && button.dataset.book === control.dataset.book
+      )?.focus({ preventScroll: true });
+    };
+  }
+  for (const control of document.querySelectorAll('[data-filter]')) {
+    control.onclick = () => {
+      state.filter = control.dataset.filter;
+      render();
+      $(`[data-filter="${state.filter}"]`).focus({ preventScroll: true });
+    };
+  }
+  for (const control of document.querySelectorAll('[data-answer]')) {
+    control.onclick = () => pickPracticeAnswer(Number(control.dataset.answer));
+  }
+  for (const control of document.querySelectorAll('[data-review-topic]')) {
+    control.onclick = () => {
+      state.reviewScroll = window.scrollY;
+      state.drawer = (state.reviewSet || state.quiz).find(question => question.id === control.dataset.reviewTopic);
+      render();
+      window.scrollTo(0, state.reviewScroll || 0);
+      $('.review-drawer .drawer-close').focus({ preventScroll: true });
+    };
+  }
+  for (const control of document.querySelectorAll('[data-difficulty]')) {
+    control.onclick = () => {
+      state.difficulty = control.dataset.difficulty;
+      render();
+      $(`[data-difficulty="${state.difficulty}"]`).focus({ preventScroll: true });
+    };
+  }
+  const slider = $('[data-question-count]');
+  if (slider) {
+    slider.oninput = () => {
+      state.questionTotal = Number(slider.value);
+      localStorage.setItem('satsang-question-total', String(state.questionTotal));
+      $('#question-count-output').value = String(state.questionTotal);
+    };
+  }
+  for (const control of document.querySelectorAll('[data-action]')) {
+    control.onclick = event => {
+      if (control.matches('.workspace-overlay') && event.target !== control) return;
+      event.stopPropagation();
+      studyActions[control.dataset.action]?.(control);
+    };
+  }
+}
+
+document.addEventListener('keydown', event => {
+  const overlay = $('.workspace-overlay [role="dialog"]');
+  if (overlay) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeStudyOverlay();
+    }
+    if (event.key === 'Tab') {
+      const controls = [...overlay.querySelectorAll('button:not(:disabled), a[href]')];
+      const boundary = event.shiftKey ? controls.at(0) : controls.at(-1);
+      if (document.activeElement === boundary) {
+        event.preventDefault();
+        (event.shiftKey ? controls.at(-1) : controls.at(0))?.focus();
+      }
+    }
+    return;
+  }
+  if (state.page !== 'quiz' || !state.quiz.length || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (['1', '2', '3', '4'].includes(event.key)) {
+    event.preventDefault();
+    pickPracticeAnswer(Number(event.key) - 1);
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    movePracticeQuestion(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+});
+
 render();
 
 window.addEventListener('online', () => {

@@ -30,6 +30,21 @@ Both themes use the same interactive level cards. The backgrounds were generated
 
 </details>
 
+## Study and game screens
+
+Practice, readers, games, and overlays share the glass surfaces and typography in `workspace.css`. Light mode uses the sunset courtyard in `assets/mandir-courtyard-sunset.webp`. Dark mode reuses the library’s approved twilight photograph and the existing theme toggle.
+
+<details>
+<summary>Sunset artwork prompt</summary>
+
+The sunset courtyard was generated with built-in GPT Image using the library photograph for architectural reference.
+
+```text
+Create a single ultra-realistic full-frame architectural photograph, landscape 16:9, for a Satsang Study background. Match the natural carved Hindu mandir materials in the supplied approved reference as a photographic style cue, with a new composition. A real-world BAPS-inspired mandir sandstone colonnade at warm late sunset, photographed from the courtyard on a 35 mm full-frame architectural lens, horizon and perspective corrected. At the far right edge, a real finely chiseled temple doorway and columns with natural tiny wear and seams in the sandstone. Courtyard gently catching amber sunset light, quiet soft lavender and pale peach sky over the left and center two thirds. Sparse garden greenery, minor roughness and realistic reflection on damp sandstone only where it would actually collect. Shadows and the sun's direction consistent. Calm, editorial-grade photograph with subtle optical depth and authentic materials, believable exposure and contrast, no HDR halos or oversaturation. Crucial: it must look like on-location architecture photography. No illustration, CGI, fantasy architecture, invented decorative symbols, text, people, UI, borders, or logo. Keep the center and left visually calm so a glass UI can sit over them. Sunset, not daylight or golden fantasy.
+```
+
+</details>
+
 ## Dashboard artwork
 
 The dashboard uses `assets/temple-dashboard.webp` for light mode and `assets/temple-dashboard-night.webp` for dark mode. Both were generated with built-in ImageGen from the corresponding dashboard references.

@@ -26,6 +26,7 @@ PUBLIC_FILES = {
     "index.html",
     "arcade.js",
     "dashboard.css",
+    "games-ui.css",
     "library.css",
     "main.js",
     "palette.css",
@@ -35,8 +36,10 @@ PUBLIC_FILES = {
     "ravan-game.css",
     "ravan-game.js",
     "styles.css",
+    "study-workspace.css",
     "welcome-icons.svg",
     "welcome.css",
+    "workspace.css",
 }
 ASSET_EXTENSIONS = {".avif", ".gif", ".ico", ".jpeg", ".jpg", ".png", ".svg", ".webp", ".woff2"}
 

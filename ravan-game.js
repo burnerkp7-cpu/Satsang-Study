@@ -5,7 +5,12 @@ const RAVAN_GAME_MODES = {
 };
 
 function ravanGameHomeCard() {
-  return `<button class="action-card ravan-game-home-card" data-game-action="setup"><span class="action-icon">🏹</span><span class="action-kicker">AIM · LEARN · CONQUER</span><strong>Ram vs. Ravan</strong><span class="action-desc">Answer questions with your bow and help Ram Bhagwan defeat Ravan.</span><span class="action-cta">Play the game <b>↗</b></span><span class="card-art">➶</span></button>`;
+  return `<button type="button" class="ravan-game-home-card game-menu-card" data-game-action="setup">
+    <svg class="game-menu-mark" viewBox="0 0 90 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M23 7c24 7 35 16 35 29S47 58 23 65l15-29L23 7Z"/><path d="M24 36h50m-7-7 7 7-7 7M27 31l6 5-6 5"/>
+    </svg>
+    <strong>Ram vs. Ravan</strong><span class="game-menu-arrow" aria-hidden="true">→</span>
+  </button>`;
 }
 
 function ravanGameQuestionPool(difficulty) {
@@ -31,23 +36,19 @@ function ravanGameSetup() {
   return `<section class="ravan-game-page game-setup-page">
     <button class="back-link" data-game-action="home">← &nbsp;Games</button>
     <div class="game-intro">
-      <div class="eyebrow"><span class="eyebrow-dot"></span> RAM BHAGWAN'S CHALLENGE</div>
-      <h1>Take aim at <em>Ravan.</em></h1>
-      <p class="muted">Choose your challenge. Answer questions from the ${esc(currentLevel().name)} question bank to weaken Ravan.</p>
+      <h1>Ram vs. Ravan</h1>
     </div>
     <div class="game-difficulty-grid">${Object.entries(RAVAN_GAME_MODES).map(([id, mode]) => {
       const count = ravanGameQuestionPool(id).length;
       const health = Math.min(mode.health, Math.max(1, count - 2));
       return `<button class="game-difficulty-card ${difficulty === id ? 'selected' : ''}" data-game-difficulty="${id}" aria-pressed="${difficulty === id}">
-        <span class="game-difficulty-icon">${id === 'easy' ? '◌' : id === 'medium' ? '◉' : '✴'}</span>
         <strong>${mode.label}</strong><small>${health} correct shots to defeat Ravan</small>
         <span class="game-question-count">${count} ${count === 1 ? 'question' : 'questions'} available</span>
         <span class="game-difficulty-check">${difficulty === id ? '✓' : ''}</span>
-        <span class="sr-only">${health} Ravan health points for this level</span>
       </button>`;
     }).join('')}</div>
     <div class="game-rules"><span>♥ ♥ ♥</span><p>You have three hearts. A wrong answer or a missed shot lets Ravan strike back. Every correct answer lowers his health.</p></div>
-    <div class="game-setup-actions"><span>Questions come from the full question bank for your selected level.</span><button class="button-primary" data-game-action="start" ${ravanGameQuestionPool(difficulty).length ? '' : 'disabled'}>Start the game <b>→</b></button></div>
+    <div class="game-setup-actions"><button class="button-primary" data-game-action="start" ${ravanGameQuestionPool(difficulty).length ? '' : 'disabled'}>Start game →</button></div>
   </section>`;
 }
 
@@ -228,11 +229,7 @@ function ravanGameResults() {
   const missed = game.history.filter(item => item.outcome === 'miss').length;
   const wrong = game.history.filter(item => item.outcome === 'wrong').length;
   return `<section class="ravan-game-page game-results-page">
-    <div class="game-end-emblem ${game.outcome === 'victory' ? 'game-victory' : 'game-defeat'}" aria-hidden="true">${game.outcome === 'victory' ? '✦' : '♡'}</div>
-    <div class="game-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> RAM BHAGWAN'S CHALLENGE</div>
-      <h1>${game.outcome === 'victory' ? 'Victory!' : 'Defeat'} <em>${game.outcome === 'victory' ? 'Ravan is vanquished.' : 'Keep practicing.'}</em></h1>
-      <p class="muted">${game.outcome === 'victory' ? 'Your knowledge and steady aim won the day.' : 'Every answer is a chance to learn and try again.'}</p>
-    </div>
+    <div class="game-intro"><h1>${game.outcome === 'victory' ? 'Victory!' : 'Defeat'}</h1></div>
     <div class="game-result-stats"><div><strong>${ravanGameDuration()}</strong><span>RUN TIME</span></div><div><strong>${correct}</strong><span>CORRECT SHOTS</span></div><div><strong>${wrong + missed}</strong><span>RAVAN STRIKES</span></div><div><strong>${game.hearts}/3</strong><span>HEARTS LEFT</span></div></div>
     <div class="game-result-actions"><button class="button-primary" data-game-action="review">Review your answers <b>→</b></button><button class="button-secondary" data-game-action="again">Play again <b>↻</b></button><button class="button-secondary" data-game-action="home">Back to games</button></div>
   </section>`;
@@ -241,10 +238,7 @@ function ravanGameResults() {
 function ravanGameReview(game) {
   return `<section class="ravan-game-page game-results-page game-review-page">
     <button class="back-link" data-game-action="backResults">← &nbsp;Back to recap</button>
-    <div class="game-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> ANSWER REVIEW</div>
-      <h1>Review your <em>answers.</em></h1>
-      <p class="muted">See which choice was correct for each shot.</p>
-    </div>
+    <div class="game-intro"><h1>Review your answers</h1></div>
     <section class="game-answer-review">
       ${game.history.map((item, index) => {
         const { question } = item;
