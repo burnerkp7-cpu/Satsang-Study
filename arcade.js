@@ -1,8 +1,8 @@
 const arcadeModes = {
-  runner: { name: 'Gate Rush', icon: '⇈', action: 'Start run', hint: 'Read the answers, then start. Tap a lane to steer through its lettered gate.' },
-  stack: { name: 'Tower Tap', icon: '▥', action: 'Drop block', hint: 'Time your drop over the tower labeled with the correct answer. Each landed block stays for the next round.' },
-  drop: { name: 'Peg Drop', icon: '⠿', action: 'Drop marble', hint: 'Slide the marble across the top. Drop it through the pegs into the correct pocket.' },
-  puck: { name: 'Pocket Glide', icon: '◉', action: 'Launch puck', hint: 'Swipe toward the correct pocket. Bank off the sides, or use the angle slider and launch.' }
+  runner: { name: 'Gate Rush', action: 'Start run', mark: '<path d="M12 49V29a24 24 0 0 1 48 0v20M23 49V29a13 13 0 0 1 26 0v20M36 34v20m-5-5 5 5 5-5"/>', hint: 'Steer through the gate for the correct answer.' },
+  stack: { name: 'Tower Tap', action: 'Drop block', mark: '<rect x="20" y="43" width="32" height="11" rx="2"/><rect x="27" y="31" width="25" height="11" rx="2"/><path d="M33 28v-5m-4 2 4 4 4-4"/><rect x="25" y="7" width="17" height="11" rx="2"/>', hint: 'Drop the moving block over the correct answer’s tower.' },
+  drop: { name: 'Peg Drop', action: 'Drop marble', mark: '<circle cx="36" cy="11" r="6"/><circle cx="25" cy="27" r="2"/><circle cx="47" cy="27" r="2"/><circle cx="36" cy="39" r="2"/><path d="M15 47v7h42v-7m-28 0v7m14-7v7"/>', hint: 'Position the marble and drop it into the correct pocket.' },
+  puck: { name: 'Pocket Glide', action: 'Launch puck', mark: '<circle cx="30" cy="46" r="7"/><path d="M33 37 56 15 38 6m0 0 4 10m-4-10 11 2M12 34v20h8m34 0h6V34"/>', hint: 'Swipe or set the angle to launch toward the correct pocket.' }
 };
 const arcadePegs = Array.from({length: 15}, (_, i) => ({
   x: 30 + (i % 5) * 66 + (Math.floor(i / 5) % 2) * 18,
@@ -11,13 +11,18 @@ const arcadePegs = Array.from({length: 15}, (_, i) => ({
 let arcade;
 
 function gamesPage() {
-  return `<section aria-labelledby="games-title"><div class="page-intro"><h1 id="games-title">Games</h1></div>
-    <div class="action-grid games-grid">${ravanGameHomeCard()}${arcadeCards()}</div></section>`;
+  return `<section class="game-menu" aria-labelledby="games-title">
+    <h1 id="games-title">Games</h1>
+    <div class="games-grid">${ravanGameHomeCard()}${arcadeCards()}</div>
+  </section>`;
 }
 
 function arcadeCards() {
   return Object.entries(arcadeModes).map(([key, mode]) =>
-    `<button class="action-card arcade-entry" data-arcade="${key}"><span class="action-icon">${mode.icon}</span><strong>${mode.name}</strong><span class="action-desc">${mode.hint}</span><span class="action-cta">Play →</span></button>`).join('');
+    `<button type="button" class="arcade-entry game-menu-card" data-arcade="${key}">
+      <svg class="game-menu-mark" viewBox="0 0 72 60" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${mode.mark}</svg>
+      <strong>${mode.name}</strong><span class="game-menu-arrow" aria-hidden="true">→</span>
+    </button>`).join('');
 }
 
 document.addEventListener('click', event => {
@@ -31,19 +36,36 @@ document.addEventListener('click', event => {
 });
 
 function arcadePage() {
-  const mode = arcadeModes[arcade.mode], q = arcade.questions[arcade.index];
-  const back = '<button class="back-link" data-page="games">← Games</button>';
-  if (!q) return `<section class="pocket-game">${back}<h1>${mode.name}</h1><p>${arcade.questions.length ? 'Final score: '+arcade.score+' / '+arcade.questions.length : 'No questions available for this level.'}</p>${arcade.questions.length ? '<button class="button-primary" data-arcade="'+arcade.mode+'">Play again</button>' : ''}</section>`;
-  const drop = arcade.mode === 'drop', n = q.options.length;
+  const mode = arcadeModes[arcade.mode];
+  const q = arcade.questions[arcade.index];
+  const back = '<button type="button" class="back-link" data-page="games">← Games</button>';
+  if (!q) return `<section class="pocket-game arcade-recap">${back}<div class="arcade-recap-card">
+    <h1>${mode.name}</h1>${arcade.questions.length
+      ? `<p class="arcade-score"><strong>${arcade.score}</strong> / ${arcade.questions.length}</p><p>Correct rounds</p><button type="button" class="button-primary" data-arcade="${arcade.mode}">Play again</button>`
+      : '<p>No questions available for this level.</p>'}
+  </div></section>`;
+  const drop = arcade.mode === 'drop';
+  const n = q.options.length;
   const lanes = arcade.mode === 'runner' || arcade.mode === 'stack';
-  return `<section class="pocket-game">${back}<header><strong>${mode.name}</strong><span>Round ${arcade.index+1}/${arcade.questions.length} · Score ${arcade.score}</span></header>
-    <h1>${esc(q.questionText)}</h1><ol type="A">${q.options.map(a=>'<li>'+esc(a)+'</li>').join('')}</ol>
-    ${lanes ? laneBoard(n) : `<svg class="pocket-board" viewBox="0 0 360 300" aria-label="${mode.name} playing field">
+  const complete = arcade.result !== null;
+  const correct = arcade.result === q.correctOptionIndex;
+  return `<section class="pocket-game arcade-play">${back}
+    <header class="arcade-hud"><strong>${mode.name}</strong><span>Round ${arcade.index + 1} / ${arcade.questions.length}</span><span>Score ${arcade.score}</span></header>
+    <div class="arcade-play-grid">
+      <div class="arcade-prompt"><h1>${esc(q.questionText)}</h1><ol type="A">${q.options.map((answer, i) =>
+        `<li class="${complete && i === q.correctOptionIndex ? 'arcade-correct' : complete && i === arcade.result ? 'arcade-wrong' : ''}">${esc(answer)}</li>`).join('')}</ol></div>
+      <div class="arcade-stage">
+        ${lanes ? laneBoard(n) : `<svg class="pocket-board" viewBox="0 0 360 300" aria-label="${mode.name} playing field">
       ${drop ? arcadePegs.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="5" class="peg"/>`).join('') : '<path d="M180 65V228" stroke="currentColor" stroke-dasharray="3 9" opacity=".35"/>'}
       ${q.options.map((_,i)=>`<rect x="${i*360/n+1}" y="263" width="${360/n-2}" height="37" rx="5"/><text x="${(i+.5)*360/n}" y="287">${String.fromCharCode(65+i)}</text>`).join('')}
       <circle class="marble" r="9"/></svg>`}
-    <p role="status">${arcade.result === null ? mode.hint : (arcade.result===q.correctOptionIndex?'Correct!':'Correct answer: '+esc(q.options[q.correctOptionIndex]))}</p>
-    ${arcade.result===null ? `${lanes?'':'<label>'+ (drop?'Drop position':'Launch angle')+' <input type="range" min="0" max="100" value="'+arcade.aim+'"></label>'}<button class="button-primary" data-launch>${mode.action}</button>` : '<button class="button-primary" data-next>'+ (arcade.index+1===arcade.questions.length?'See score':'Next round')+'</button>'}</section>`;
+        <p class="arcade-feedback${complete ? correct ? ' arcade-correct' : ' arcade-wrong' : ''}" role="status">${complete ? correct ? 'Correct!' : 'Correct answer: ' + esc(q.options[q.correctOptionIndex]) : mode.hint}</p>
+        <div class="arcade-controls">${complete
+          ? `<button type="button" class="button-primary" data-next>${arcade.index + 1 === arcade.questions.length ? 'See score' : 'Next round'}</button>`
+          : `${lanes ? '' : `<label>${drop ? 'Drop position' : 'Launch angle'} <input type="range" min="0" max="100" value="${arcade.aim}"></label>`}<button type="button" class="button-primary" data-launch>${mode.action}</button>`}</div>
+      </div>
+    </div>
+  </section>`;
 }
 
 function laneBoard(count) {
