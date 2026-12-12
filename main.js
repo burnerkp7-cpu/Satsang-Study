@@ -82,7 +82,7 @@ let quoteTimer;
 const $ = (s,root=document)=>root.querySelector(s);
 const currentLevel=()=>levels.find(x=>x.id===state.level)||levels[0];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const brandMark=()=>'<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="25" height="25" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M11 8v13a7 7 0 0 0 14 0V8" stroke="#d97706" stroke-width="3.5"/><circle cx="18" cy="21" r="3.2" fill="#c62828"/></svg></span>';
+const brandMark=()=>'<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="30" height="30" fill="none" stroke="#26312d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 8.5h21v19h-21z" fill="#26312d"/><path d="M9.5 6.5h17v19h-17z" fill="#f9f4ea"/><path d="M12.5 10.5h11M12.5 14h11M12.5 17.5h8"/></svg></span>';
 const levelMatch=(value,bookTitle='')=>{const v=String(value||'').toLowerCase().replace(/^satsang\s+/,'');const l=currentLevel();return [l.id,l.short,l.name,l.name.replace(/^Satsang /,'')].some(x=>v===x.toLowerCase())||(l.pragnaNumber!==undefined&&(new RegExp(`^pragna[- ]?${l.pragnaNumber}$`).test(v)||(v==='pragna'&&l.books.includes(bookTitle))));};
 const levelQuestions=()=>questionBank.filter(q=>levelMatch(q.examLevel,q.bookTitle));
 const scopeQuestions=()=>levelQuestions().filter(q=>state.source==='everything'||(state.source==='textbooks'&&q.sourceType==='textbook')||(state.source==='pre_test'&&q.sourceType==='pre_test')||(state.source==='past_exam'&&q.sourceType==='past_exam')||(state.source==='book'&&q.bookTitle===state.book));
