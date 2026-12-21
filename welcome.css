@@ -1,17 +1,20 @@
 .welcome.welcome-scene {
-  --welcome-ink: #fff8e9;
-  --welcome-gold: #ffdf9b;
-  --welcome-card-border: #ffdfbb70;
-  --welcome-card-top: #eaa87745;
-  --welcome-card-bottom: #6b413d78;
-  --welcome-card-hover: #b9785d9c;
-  --welcome-card-glow: var(--welcome-header-edge);
-  --welcome-header: #ba96884d;
-  --welcome-header-edge: #ffe4d02b;
-  --welcome-shadow: #48292690;
-  --welcome-art: url("./assets/temple-welcome.webp");
-  --welcome-shade: linear-gradient(176deg, #38233436, #2b162000 37%, #281a2463 100%);
+  --welcome-ink: #fff5e4;
+  --welcome-gold: #ffdb9e;
+  --welcome-card-border: #f0c4ae8c;
+  --welcome-card-top: #51456548;
+  --welcome-card-bottom: #251d397a;
+  --welcome-card-hover: #68507985;
+  --welcome-card-glow: #e8b99b28;
+  --welcome-header: #4b435f5e;
+  --welcome-header-edge: #d1c0df33;
+  --welcome-shadow: #100d1cbb;
+  --welcome-art: url("./assets/akshardham-robbinsville-dusk.png");
+  --welcome-shade: linear-gradient(176deg, #10102a38, #1b122030 45%, #130f2165 100%);
+  --welcome-position: center;
   --welcome-serif: Georgia, "Times New Roman", serif;
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -19,24 +22,18 @@
   overflow: visible;
   padding: clamp(12px, 1.7vh, 20px) clamp(20px, 3.6vw, 72px) clamp(24px, 4vh, 48px);
   color: var(--welcome-ink);
-  background: var(--welcome-shade), var(--welcome-art) center / cover no-repeat, #6e505a;
+  background-color: #201e3a;
   font-family: var(--welcome-serif);
 }
 
-body.dark .welcome.welcome-scene {
-  --welcome-ink: #fff5e4;
-  --welcome-gold: #ffdb9e;
-  --welcome-card-border: #f0c4ae8c;
-  --welcome-card-top: #5145655e;
-  --welcome-card-bottom: #251d39a3;
-  --welcome-card-hover: #6850799c;
-  --welcome-card-glow: #e8b99b38;
-  --welcome-header: #4b435f5e;
-  --welcome-header-edge: #d1c0df33;
-  --welcome-shadow: #100d1cbb;
-  --welcome-art: url("./assets/temple-welcome-night.webp");
-  --welcome-shade: linear-gradient(176deg, #10102a16, #1b122400 54%, #130f2140 100%);
-  background-color: #201e3a;
+.welcome.welcome-scene::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--welcome-shade), var(--welcome-art) var(--welcome-position) / cover no-repeat, #201e3a;
+  content: "";
+  filter: blur(2px);
+  pointer-events: none;
 }
 
 .welcome-scene .welcome-nav {
@@ -48,7 +45,7 @@ body.dark .welcome.welcome-scene {
   border: 1px solid var(--welcome-header-edge);
   border-radius: 100px;
   background: var(--welcome-header);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(4px);
 }
 
 .welcome-scene .welcome-brand {
@@ -67,24 +64,6 @@ body.dark .welcome.welcome-scene {
   border-right: 1px solid var(--welcome-header-edge);
   color: var(--welcome-gold);
   overflow: visible;
-}
-
-.welcome-scene .welcome-theme {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--welcome-header-edge);
-  border-radius: 50%;
-  color: var(--welcome-ink);
-  background: #f7d5b026;
-}
-
-.welcome-scene .welcome-theme svg {
-  width: 25px;
-  height: 25px;
 }
 
 .welcome-scene .welcome-hero {
@@ -145,7 +124,7 @@ body.dark .welcome.welcome-scene {
   border-radius: clamp(19px, 1.65vw, 29px);
   background: linear-gradient(160deg, var(--welcome-card-top), var(--welcome-card-bottom));
   box-shadow: inset 0 0 28px var(--welcome-card-glow), 0 6px 24px #25182510;
-  backdrop-filter: blur(9px);
+  backdrop-filter: blur(1px);
   color: var(--welcome-ink);
   text-align: center;
   transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
@@ -158,7 +137,6 @@ body.dark .welcome.welcome-scene {
 }
 
 .welcome-scene .level-card:hover,
-body.dark .welcome-scene .level-card:hover,
 .welcome-scene .level-card:focus-visible {
   border-color: var(--welcome-gold);
   background: linear-gradient(160deg, var(--welcome-card-hover), var(--welcome-card-bottom));
@@ -166,7 +144,6 @@ body.dark .welcome-scene .level-card:hover,
 }
 
 .welcome-scene .level-card:focus-visible,
-.welcome-scene .welcome-theme:focus-visible,
 .welcome-scene .welcome-brand:focus-visible,
 .welcome-scene .welcome-footer a:focus-visible {
   outline: 2px solid var(--welcome-ink);
@@ -179,10 +156,6 @@ body.dark .welcome-scene .level-card:hover,
   height: clamp(58px, 8.6vh, 86px);
   color: var(--welcome-gold);
   filter: drop-shadow(0 0 6px #ffc16a64);
-}
-
-body.dark .welcome-scene .welcome-level-art {
-  filter: drop-shadow(0 0 8px #ffc16a8c);
 }
 
 .welcome-scene .welcome-level-name {
@@ -232,10 +205,9 @@ body.dark .welcome-scene .welcome-level-art {
 
 @media (max-width: 680px) {
   .welcome.welcome-scene {
-    --welcome-card-top: #a36a5273;
-    --welcome-card-bottom: #5d39428c;
-    --welcome-shade: linear-gradient(176deg, #38233445, #32182124 40%, #281a2473 100%);
-    background-position: center, 14% center;
+    --welcome-card-top: #51456538;
+    --welcome-card-bottom: #251d3970;
+    --welcome-position: 14% center;
   }
 
   .welcome-scene .welcome-hero {

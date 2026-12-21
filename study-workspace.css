@@ -50,26 +50,12 @@
 
 .workspace-study .reader-layout {
   display: grid;
-  grid-template-columns: minmax(180px, 22%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
 }
 
 .workspace-study .reader-layout .chapter-sidebar {
-  padding: clamp(16px, 2.5vw, 31px);
-  border-color: var(--workspace-line);
-  background: var(--workspace-soft);
-}
-
-.workspace-study .chapter-sidebar h2 {
-  font-size: clamp(22px, 2.5vw, 27px);
-}
-
-.workspace-study .chapter-sidebar p {
-  max-width: 28ch;
-  margin: 0;
-  color: var(--workspace-muted);
-  font-size: 14px;
-  line-height: 1.55;
+  display: none;
 }
 
 .workspace-study .reader-page {
@@ -127,8 +113,8 @@
 .workspace-study :is(.reader-page, .paper-reader) .pdf-frame {
   display: block;
   width: 100%;
-  height: clamp(520px, 78vh, 920px);
-  min-height: 0;
+  height: max(400px, calc(100vh - 300px));
+  min-height: 400px;
   flex: none;
   border: 0;
   background: var(--workspace-panel-strong);
@@ -762,7 +748,8 @@
   }
 
   .workspace-study :is(.reader-page, .paper-reader) .pdf-frame {
-    height: clamp(440px, 68vh, 680px);
+    height: max(360px, calc(100vh - 250px));
+    min-height: 360px;
   }
 
   .workspace-study .setup-source-grid {

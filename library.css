@@ -1,6 +1,6 @@
 .library-shell {
   --study-nav-height: clamp(72px, 8.65vh, 87px);
-  --study-art: url("./assets/temple-library.webp");
+  --study-art: url("./assets/akshardham-robbinsville-dusk.png");
   --study-shade: linear-gradient(180deg, #17192a38, transparent 43%, #21171a0f 72%, #18131e35);
   --study-ground: #2b232e;
   --study-edge: #ffd4aa89;
@@ -14,7 +14,7 @@
 }
 
 body.dark .library-shell {
-  --study-art: url("./assets/temple-library-night.webp");
+  --study-art: url("./assets/akshardham-robbinsville-courtyard.webp");
   --study-shade: linear-gradient(180deg, #090d1c1f, transparent 45%, #17101928);
   --study-ground: #171520;
   --study-edge: #e5b0776b;

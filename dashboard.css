@@ -19,7 +19,7 @@
 }
 
 .dashboard-shell {
-  --study-art: url("./assets/temple-dashboard.webp");
+  --study-art: url("./assets/akshardham-robbinsville-courtyard.webp");
   --study-shade: linear-gradient(180deg, #1b18244f, transparent 26%, #211c120c 54%, #20190d43);
   --dashboard-progress-offset: clamp(35px, 4.7vh, 57px);
   --dashboard-card-height: clamp(150px, 21.9vh, 236px);
@@ -40,7 +40,7 @@ body.dark .study-shell {
 }
 
 body.dark .dashboard-shell {
-  --study-art: url("./assets/temple-dashboard-night.webp");
+  --study-art: url("./assets/akshardham-robbinsville-dusk.png");
   --study-shade: linear-gradient(180deg, #11101d40, transparent 31%, #19170915 57%, #110e0b55);
   --dashboard-progress-offset: clamp(42px, 8.55vh, 95px);
   --dashboard-card-height: clamp(145px, 18.75vh, 212px);

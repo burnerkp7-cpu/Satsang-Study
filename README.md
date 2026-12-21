@@ -20,10 +20,10 @@ From your study dashboard, choose **Read and Study** to see the books in your cu
 
 ## Opening screen artwork
 
-Both themes use the same interactive level cards. The backgrounds were generated with built-in ImageGen from the dashboard reference and saved as WebP.
+The opening screen is permanently dark and uses the same interactive level cards over the supplied Robbinsville Akshardham sunset photograph in `assets/akshardham-robbinsville-dusk.png`. Its theme control is available on the study pages instead. The previous AI-art prompts below are kept only as archival notes.
 
 <details>
-<summary>Artwork prompts</summary>
+<summary>Archived AI-art prompts (not used by the current site)</summary>
 
 - `assets/temple-welcome.webp` — Use case: precise-object-edit. Produce the clean background photograph for this Satsang Study website design. The reference image is the edit target. Remove ALL website interface elements, including top header and brand, all text, all card frames and buttons, all gold illustrations, divider, and footer. Fill those areas naturally with the original background scene. Preserve the reference composition, camera framing and diffuse dreamy blur: warm dusk around a carved Hindu mandir complex beside reflective water, main ornate central temple tower near x=14 percent on the left side, secondary temple wing at the far right, a very open soft muted warm peach and plum area through the central 60 percent for the website overlay, glowing golden windows and reflections, lilac-mauve clouds, and small soft pink foreground blossoms in both bottom corners. The waterline is approximately halfway down the frame. The original color range is muted sunset peach, antique rose, and soft lavender shadows with touches of deep plum, plus warm amber lamps. Preserve soft-focus cinematic photography and subtle atmospheric texture. Landscape 16:9. Edge-to-edge photograph only. No text, no typography, no ornaments superimposed, no boxes, no borders, no people.
 - `assets/temple-welcome-night.webp` — Use case: precise-object-edit. Create the clean background artwork for the exact Satsang Study dark appearance shown in the supplied screenshot. Remove every layer of the UI from this image: the translucent navigation bar, brand and moon button, the heading, lotus and rules, seven glass cards including their outlines, all gold icons and their glows, all labels, and footer. Inpaint those areas with the underlying sky, mandir, lake, and reflections. Keep the scene outside those areas as close to the reference as possible: same wide 16:9 crop, deep ink indigo top, muted violet and lavender atmosphere near the horizon, soft-focus stone Hindu mandir with its tall main tower at about 14 percent across, illuminated wing on the far right, glowing warm amber lights and long reflections, waterline near the vertical midpoint, pink foreground flowers at the lower corners. The center is quiet open sky and water and dark enough for cream text. Keep the light halos around the temple lights, cinematic field of focus, and the reference’s balanced indigo and amber palette. No interface, text, icons, ornaments, frame, moon, people, or added objects. Output only the edge-to-edge photograph.
@@ -32,12 +32,12 @@ Both themes use the same interactive level cards. The backgrounds were generated
 
 ## Study and game screens
 
-Practice, readers, games, and overlays share the glass surfaces and typography in `workspace.css`. Light mode uses the sunset courtyard in `assets/mandir-courtyard-sunset.webp`. Dark mode reuses the library’s approved twilight photograph and the existing theme toggle.
+Practice, readers, games, and overlays share the glass surfaces and typography in `workspace.css`. Study and game backgrounds now use the supplied real photographs `assets/akshardham-robbinsville-courtyard.webp` and `assets/akshardham-robbinsville-dusk.png`.
 
 <details>
 <summary>Sunset artwork prompt</summary>
 
-The sunset courtyard was generated with built-in GPT Image using the library photograph for architectural reference.
+This prompt documents the former AI background, which is no longer used.
 
 ```text
 Create a single ultra-realistic full-frame architectural photograph, landscape 16:9, for a Satsang Study background. Match the natural carved Hindu mandir materials in the supplied approved reference as a photographic style cue, with a new composition. A real-world BAPS-inspired mandir sandstone colonnade at warm late sunset, photographed from the courtyard on a 35 mm full-frame architectural lens, horizon and perspective corrected. At the far right edge, a real finely chiseled temple doorway and columns with natural tiny wear and seams in the sandstone. Courtyard gently catching amber sunset light, quiet soft lavender and pale peach sky over the left and center two thirds. Sparse garden greenery, minor roughness and realistic reflection on damp sandstone only where it would actually collect. Shadows and the sun's direction consistent. Calm, editorial-grade photograph with subtle optical depth and authentic materials, believable exposure and contrast, no HDR halos or oversaturation. Crucial: it must look like on-location architecture photography. No illustration, CGI, fantasy architecture, invented decorative symbols, text, people, UI, borders, or logo. Keep the center and left visually calm so a glass UI can sit over them. Sunset, not daylight or golden fantasy.
@@ -47,10 +47,10 @@ Create a single ultra-realistic full-frame architectural photograph, landscape 1
 
 ## Dashboard artwork
 
-The dashboard uses `assets/temple-dashboard.webp` for light mode and `assets/temple-dashboard-night.webp` for dark mode. Both were generated with built-in ImageGen from the corresponding dashboard references.
+The dashboard uses the supplied courtyard photo in light mode and the supplied dusk photo in dark mode. The former AI background prompt below is retained for reference only.
 
 <details>
-<summary>Dashboard artwork prompt</summary>
+<summary>Archived dashboard AI-art prompt</summary>
 
 The reference theme was `warm sunset` for the light artwork and `darker late dusk` for the dark artwork.
 
@@ -62,10 +62,10 @@ Use case: precise-object-edit. Extract only the clean photographic backdrop for 
 
 ## Library artwork
 
-The library uses `assets/temple-library.webp` for light mode and `assets/temple-library-night.webp` for dark mode. Both were generated with built-in ImageGen from the corresponding library references.
+The library uses the supplied dusk photo in light mode and the supplied courtyard photo in dark mode. The former AI background prompt below is retained for reference only.
 
 <details>
-<summary>Library artwork prompt</summary>
+<summary>Archived library AI-art prompt</summary>
 
 The reference theme was `warm lilac and peach twilight` for the light artwork and `dark late twilight` for the dark artwork.
 

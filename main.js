@@ -177,9 +177,6 @@ function welcome() {
     <div class="welcome welcome-scene">
       <header class="welcome-nav">
         <a class="welcome-brand" href="./index.html">${welcomeIcon('tilak', 'welcome-brand-mark')}<span>Satsang Study</span></a>
-        <button type="button" class="theme-toggle welcome-theme" data-action="theme" aria-label="Toggle dark mode" aria-pressed="${state.dark}">
-          ${welcomeIcon(state.dark ? 'sun' : 'moon', 'welcome-theme-icon')}
-        </button>
       </header>
       <main class="welcome-hero">
         <h1>Jay Swaminarayan</h1>

@@ -45,7 +45,7 @@ body.dark :is(.workspace-shell, .workspace-overlay) {
   --study-edge: var(--workspace-line);
   --study-divider: var(--workspace-line);
   --workspace-ground: #efece0;
-  --workspace-image: url("./assets/mandir-courtyard-sunset.webp");
+  --workspace-image: url("./assets/akshardham-robbinsville-courtyard.webp");
   --workspace-scrim: linear-gradient(180deg, #fcf0e4bb, #f7e8d38c 80px, #f8eddf54 330px, #efece074);
   position: relative;
   isolation: isolate;
@@ -71,7 +71,7 @@ body.dark .study-shell.workspace-shell {
   --study-edge: var(--workspace-line);
   --study-divider: var(--workspace-line);
   --workspace-ground: #171723;
-  --workspace-image: url("./assets/temple-library-night.webp");
+  --workspace-image: url("./assets/akshardham-robbinsville-dusk.png");
   --workspace-scrim: linear-gradient(180deg, #1516246e, #17172354 300px, #1717238a);
 }
 
