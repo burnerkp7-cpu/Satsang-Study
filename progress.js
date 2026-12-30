@@ -1,6 +1,7 @@
 const studyProgress = (() => {
   const profileKey = 'satsang-study-progress-profile';
   const queuePrefix = 'satsang-study-progress-attempt:';
+  const readingPrefix = 'satsang-study-reading:';
   const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
   let syncInFlight;
@@ -36,13 +37,92 @@ const studyProgress = (() => {
 
   function request(url, { profile, attempt } = {}) {
     const signal = AbortSignal.timeout(8000);
-    if (!attempt) return fetch(url, { headers: { 'X-Study-Profile': profile }, cache: 'no-store', signal });
+    if (!attempt) return fetch(url, {
+      cache: 'no-store',
+      headers: { 'X-Study-Profile': profile },
+      signal
+    });
     return fetch(url, {
       method: 'POST',
       headers: { 'X-Study-Profile': profile, 'Content-Type': 'application/json' },
       body: JSON.stringify(attempt),
       signal
     });
+  }
+
+  function validReading(result, book) {
+    const isPage = page => Number.isSafeInteger(page) && page >= 1 && page <= result.totalPages;
+    return result?.book === book &&
+      Number.isSafeInteger(result.totalPages) && result.totalPages >= 0 && result.totalPages <= 5000 &&
+      Number.isSafeInteger(result.currentPage) &&
+      Array.isArray(result.viewedPages) &&
+      Number.isSafeInteger(result.percent) && result.percent >= 0 && result.percent <= 100 &&
+      (result.totalPages === 0
+        ? result.currentPage === 1 && result.viewedPages.length === 0 && result.percent === 0
+        : result.currentPage >= 1 && result.currentPage <= result.totalPages &&
+          result.viewedPages.every(isPage) && new Set(result.viewedPages).size === result.viewedPages.length);
+  }
+
+  function validReadingPayload(value, book) {
+    return value?.book === book &&
+      Number.isSafeInteger(value.totalPages) && value.totalPages >= 1 && value.totalPages <= 5000 &&
+      Number.isSafeInteger(value.currentPage) && value.currentPage >= 1 && value.currentPage <= value.totalPages &&
+      Array.isArray(value.viewedPages) && value.viewedPages.length > 0 &&
+      value.viewedPages.every(page => Number.isSafeInteger(page) && page >= 1 && page <= value.totalPages) &&
+      new Set(value.viewedPages).size === value.viewedPages.length &&
+      value.viewedPages.includes(value.currentPage);
+  }
+
+  async function sendReading(profile, reading) {
+    const response = await fetch('/api/reading', {
+      method: 'POST',
+      headers: { 'X-Study-Profile': profile, 'Content-Type': 'application/json' },
+      body: JSON.stringify(reading),
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw new Error('Reading progress save failed');
+    const result = await response.json();
+    if (!validReading(result, reading.book)) throw new Error('Reading progress response was invalid');
+    return result;
+  }
+
+  async function loadReading(book) {
+    const profile = profileId();
+    const key = readingPrefix + profile + ':' + book;
+    let queued;
+    try {
+      queued = JSON.parse(localStorage.getItem(key));
+    } catch {
+      localStorage.removeItem(key);
+    }
+
+    if (validReadingPayload(queued, book)) {
+      try {
+        await sendReading(profile, queued);
+        localStorage.removeItem(key);
+      } catch {
+        return { ...queued, percent: Math.round(100 * queued.viewedPages.length / queued.totalPages), pending: true };
+      }
+    } else if (queued !== null && queued !== undefined) {
+      localStorage.removeItem(key);
+    }
+
+    const query = new URLSearchParams({ book });
+    const response = await request('/api/reading?' + query, { profile });
+    if (!response.ok) throw new Error('Reading progress request failed');
+    const result = await response.json();
+    if (!validReading(result, book)) throw new Error('Reading progress response was invalid');
+    return result;
+  }
+
+  async function saveReading(reading) {
+    const profile = profileId();
+    if (!validReadingPayload(reading, reading?.book)) throw new Error('Reading progress was invalid');
+    const key = readingPrefix + profile + ':' + reading.book;
+    localStorage.setItem(key, JSON.stringify(reading));
+    const result = await sendReading(profile, reading);
+    localStorage.removeItem(key);
+    return result;
   }
 
   async function syncQueue(profile) {
@@ -123,5 +203,14 @@ const studyProgress = (() => {
     await sync();
   }
 
-  return { load, record, queueStatus, sync };
+  return {
+    load,
+    record,
+    queueStatus,
+    sync,
+    loadReading,
+    saveReading
+  };
 })();
+
+window.studyProgress = studyProgress;

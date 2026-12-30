@@ -4,19 +4,25 @@ Satsang Study opens on an exam-level picker. Choosing a level opens its study da
 
 ## Run locally
 
-From this directory, run `python3 server.py` and open [Satsang Study](http://127.0.0.1:8000/). The app uses Python 3.9 or later, SQLite from the standard library, and the system’s IANA time-zone data.
+From this directory, run `python server.py` and open [Satsang Study](http://127.0.0.1:8000/). The app uses Python 3.9 or later, SQLite from the standard library, and IANA time-zone data. This built-in server is for localhost use; do not expose it directly to the public internet.
 
 ## Study progress
 
 The dashboard shows progress for the selected exam level. The weekly chart counts answers from finished practice tests and retakes, starting on Monday in the browser’s time zone. The question count and accuracy include all saved sessions. The coverage ring measures how many distinct questions in the current question bank you have answered at least once.
 
-Progress is stored in `.satsang-data/progress.sqlite3` and associated with an anonymous browser profile. You can choose a different database with `python3 server.py --db /path/to/progress.sqlite3`. A failed save is queued in the browser and retried with the original completion time. Previous versions stored aggregate statistics without dates, so the chart starts with the first session saved by this server.
+Practice and reading progress is stored locally in `.satsang-data/progress.sqlite3` for this browser profile. You can choose a different database with `python server.py --db C:\path\to\progress.sqlite3`. A failed practice save is queued in the browser and retried with the original completion time. Previous versions stored aggregate statistics without dates, so the chart starts with the first session saved by this server.
 
-The browser submits completed attempts to `POST /api/progress` and reads the selected level’s totals and weekly activity from `GET /api/progress`. Both requests send an anonymous profile ID in the `X-Study-Profile` header. The server accepts repeat submissions of the same attempt ID without counting them twice.
+The browser submits completed attempts to `POST /api/progress` and reads the selected level’s totals and weekly activity from `GET /api/progress`. These endpoints use the `X-Study-Profile` browser identifier. The server accepts repeat submissions of the same attempt ID without counting them twice.
 
 ## Digital library
 
-From your study dashboard, choose **Read and Study** to see the books in your current exam level. Each **Read** button opens the official PDF in the app. The reader also offers the original PDF and a way to set up practice for that book.
+From your study dashboard, choose **Read and Study** to see the books in your current exam level. Each **Read** button opens the official PDF in the app's PDF.js reader. The reader offers page navigation, zoom, the original PDF, and a way to set up practice for that book.
+
+The reader uses PDF.js 3.11.174 from cdnjs (Apache-2.0; [license](https://github.com/mozilla/pdf.js/blob/v3.11.174/LICENSE)) and fetches study-book PDFs through the local server. The server proxy accepts only BAPS ExamBooks PDF URLs and rejects files larger than 64 MiB. Run the app through `python3 server.py`; opening `index.html` directly does not provide the PDF proxy or profile-backed progress.
+
+The reader counts a page as viewed when at least 20% of it is visible in the reader, then saves the unique viewed-page count and percentage to the anonymous browser profile. This is a page-view estimate, not proof that someone read or understood the page. Progress is stored in `.satsang-data/progress.sqlite3`; if a save fails, it is queued in that browser and retried when the book is opened again.
+
+Reading tracking applies to study books only; exam-paper PDFs remain in the browser's built-in viewer.
 
 ## Opening screen artwork
 

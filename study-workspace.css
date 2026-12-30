@@ -120,6 +120,150 @@
   background: var(--workspace-panel-strong);
 }
 
+.workspace-study .reader-page .pdf-reader {
+  display: flex;
+  flex-direction: column;
+  min-height: 400px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--workspace-line);
+  border-radius: 0 0 var(--workspace-radius) var(--workspace-radius);
+  background: var(--workspace-panel-strong);
+}
+
+.workspace-study .pdf-reader-controls {
+  display: flex;
+  min-height: 54px;
+  flex: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 10px;
+  padding: 7px clamp(9px, 1.5vw, 16px);
+  border-bottom: 1px solid var(--workspace-line);
+  background: var(--workspace-panel);
+  color: var(--workspace-ink);
+  font-size: 13px;
+}
+
+.workspace-study :is(.pdf-page-control, .pdf-zoom-controls button) {
+  display: inline-grid;
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--workspace-line);
+  border-radius: 9px;
+  background: var(--workspace-panel-strong);
+  color: var(--workspace-ink);
+  font: 600 18px/1 var(--sans);
+  cursor: pointer;
+}
+
+.workspace-study :is(.pdf-page-control, .pdf-zoom-controls button):disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.workspace-study .pdf-page-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.workspace-study .pdf-page-jump input {
+  width: 58px;
+  min-height: 36px;
+  padding: 4px 6px;
+  border: 1px solid var(--workspace-line);
+  border-radius: 8px;
+  background: var(--workspace-panel-strong);
+  color: var(--workspace-ink);
+  font: 600 13px var(--sans);
+}
+
+.workspace-study .pdf-zoom-controls {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.workspace-study .pdf-reading-progress {
+  width: clamp(70px, 11vw, 125px);
+  height: 8px;
+  accent-color: var(--workspace-accent);
+}
+
+.workspace-study .pdf-reading-label {
+  min-width: max-content;
+  color: var(--workspace-muted);
+  font-size: 12px;
+}
+
+.workspace-study .pdf-reader-pages {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  background: #282929;
+  scroll-behavior: smooth;
+}
+
+.workspace-study .pdf-page {
+  width: min(100%, 1000px);
+  min-height: 0;
+  aspect-ratio: .707 / 1;
+  margin: 0 auto 16px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 3px 14px #0005;
+}
+
+.workspace-study .pdf-page canvas {
+  display: block;
+  max-width: none;
+  background: white;
+}
+
+.workspace-study .pdf-reader-placeholder {
+  margin: 24px auto;
+  color: #fff;
+  text-align: center;
+}
+
+.workspace-study .pdf-reader-message {
+  min-height: 36px;
+  flex: none;
+  margin: 0;
+  padding: 8px 13px;
+  border-top: 1px solid var(--workspace-line);
+  background: var(--workspace-panel);
+  color: var(--workspace-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.workspace-study .pdf-reader-message.is-error {
+  color: var(--workspace-danger, #bd593f);
+}
+
+.workspace-study .pdf-preview-notice {
+  margin: 0;
+  padding: 10px clamp(12px, 2.3vw, 25px);
+  border-bottom: 1px solid var(--workspace-line);
+  background: var(--workspace-panel);
+  color: var(--workspace-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.workspace-study .pdf-preview-notice code {
+  color: var(--workspace-ink);
+}
+
 .workspace-study .pdf-unavailable {
   display: grid;
   min-height: 150px;

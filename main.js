@@ -152,8 +152,10 @@ const welcomeIcon = (name, className) => `<svg class="${className}" aria-hidden=
 function render() {
   window.clearInterval(quoteTimer);
   document.body.classList.toggle('dark', state.dark);
-  $('#app').innerHTML = state.page === 'welcome' || !state.level ? welcome() : layout();
+  const root = $('#app');
+  root.innerHTML = state.page === 'welcome' || !state.level ? welcome() : layout();
   bind();
+  if (typeof window.initPdfReader === 'function') window.initPdfReader();
   if (state.page === 'arcade') bindArcade();
   const progressHost = $('[data-study-progress]');
   if (!progressHost) return;
@@ -367,6 +369,30 @@ function pdfViewer(url, title) {
   return `<iframe class="pdf-frame" title="${esc(title)} PDF reader" src="${esc(url)}#toolbar=1&navpanes=0&view=FitH" loading="eager" allow="fullscreen"></iframe>`;
 }
 
+function bookPdfReader(url, book) {
+  if (location.protocol === 'file:') {
+    return `<p class="pdf-preview-notice">PDF page tracking requires the local server. Run <code>python server.py</code> to use the tracked reader.</p>${pdfViewer(url, book)}`;
+  }
+  const bookId = book.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return `<section class="pdf-frame pdf-reader" data-pdf-reader data-pdf-url="${esc(url)}" data-book-id="${esc(bookId)}" aria-label="${esc(book)} PDF reader">
+    <div class="pdf-reader-controls">
+      <button type="button" class="pdf-page-control" data-page-prev disabled aria-label="Previous page">←</button>
+      <label class="pdf-page-jump">Page <input type="number" min="1" value="1" data-page-input disabled> of <span data-page-total>—</span></label>
+      <button type="button" class="pdf-page-control" data-page-next disabled aria-label="Next page">→</button>
+      <div class="pdf-zoom-controls" aria-label="Zoom controls">
+        <button type="button" data-zoom-out disabled aria-label="Zoom out">−</button>
+        <button type="button" data-zoom-in disabled aria-label="Zoom in">+</button>
+      </div>
+      <progress class="pdf-reading-progress" max="100" value="0" data-reading-progress aria-label="Pages viewed"></progress>
+      <span class="pdf-reading-label" data-reading-label>Viewed 0%</span>
+    </div>
+    <div class="pdf-reader-pages" data-page-container tabindex="0" aria-label="Scrollable PDF pages">
+      <p class="pdf-reader-placeholder">Loading PDF…</p>
+    </div>
+    <p class="pdf-reader-message" data-reader-message role="status" aria-live="polite">Preparing PDF reader…</p>
+  </section>`;
+}
+
 function reader() {
   const book = state.book || currentLevel().books[0];
   const url = pdfUrl(book);
@@ -383,7 +409,7 @@ function reader() {
     </aside>
     <section class="reader-page" aria-label="Book PDF">
       <div class="reader-toolbar"><span>Official BAPS text</span>${url ? `<a class="reader-status" href="${esc(url)}" target="_blank" rel="noreferrer">Open original PDF ↗</a>` : ''}</div>
-      ${url ? pdfViewer(url, book) : '<div class="pdf-unavailable"><p>PDF link unavailable.</p></div>'}
+      ${url ? bookPdfReader(url, book) : '<div class="pdf-unavailable"><p>PDF link unavailable.</p></div>'}
     </section>
   </div>`;
 }
@@ -892,9 +918,9 @@ document.addEventListener('keydown', event => {
 });
 
 render();
+void studyProgress.sync().catch(() => {});
 
 window.addEventListener('online', () => {
   if (state.page === 'home') void refreshDashboardProgress();
   else void studyProgress.sync().catch(() => {});
 });
-void studyProgress.sync().catch(() => {});
